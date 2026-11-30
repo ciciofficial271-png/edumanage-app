@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EduManage" />
+  <title>EduManage - Manajemen Nilai, Absensi & Portofolio Mading</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- Mobile Header -->
+  <header class="md:hidden bg-indigo-950 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">EduManage</h1>
+        <p id="mobilePeriodBadge" class="text-[11px] text-indigo-300">TA 2026/2027 • Sem 1</p>
+      </div>
+    </div>
+    <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 text-white">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden backdrop-blur-xs"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-indigo-950 text-slate-100 flex flex-col transition-transform duration-200 -translate-x-full md:translate-x-0 shrink-0 shadow-xl">
+    <div class="p-5 border-b border-indigo-900/80 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight text-white">EduManage</h1>
+          <p class="text-xs text-indigo-300">Nilai, Absensi & Mading</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg text-indigo-300 hover:bg-indigo-900">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Academic Period Selector -->
+    <div class="p-4 bg-indigo-900/40 border-b border-indigo-900/80 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Periode Akademik</span>
+        <button onclick="openNewYearModal()" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-0.5 rounded-md font-medium flex items-center gap-1 transition">
+          <i data-lucide="plus" class="w-3 h-3"></i> Tahun
+        </button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <select id="yearSelect" onchange="changePeriod()" class="w-full bg-indigo-950 border border-indigo-700/80 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white focus:outline-none focus:border-indigo-400"></select>
+        <select id="semesterSelect" onchange="changePeriod()" class="w-full bg-indigo-950 border border-indigo-700/80 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white focus:outline-none focus:border-indigo-400">
+          <option value="1">Semester 1 (Ganjil)</option>
+          <option value="2">Semester 2 (Genap)</option>
+        </select>
+      </div>
+      <button onclick="openCopyPeriodModal()" class="w-full text-xs bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Data dari Periode Lain
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
+      <button onclick="switchMainView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Dashboard Ringkasan</span>
+      </button>
+      <button onclick="switchMainView('reguler')" id="nav-reguler" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Kelas Reguler</span>
+        <span id="sidebarClassCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchMainView('mading')" id="nav-mading" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="palette" class="w-4 h-4"></i>
+        <span>Ekstrakurikuler Mading</span>
+        <span id="sidebarMadingCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </nav>
+
+    <!-- Backup, Storage & App Guide -->
+    <div class="p-4 border-t border-indigo-900/80 bg-indigo-950/90 space-y-2.5">
+      <div>
+        <div class="flex justify-between text-[11px] text-indigo-300 mb-1">
+          <span>Memori Lokal Terpakai</span>
+          <span id="storageUsageText">0 KB</span>
+        </div>
+        <div class="w-full h-1.5 bg-indigo-900 rounded-full overflow-hidden">
+          <div id="storageUsageBar" class="h-full bg-emerald-400 rounded-full transition-all" style="width: 2%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="exportBackupJSON()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition shadow-xs" title="Unduh cadangan seluruh data">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+        </button>
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium py-2 px-2 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition" title="Pulihkan data dari file .json">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+      </div>
+
+      <button onclick="openApkGuideModal()" class="w-full bg-indigo-900/70 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 text-xs font-medium py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Panduan Jadi Aplikasi HP / APK
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top Active Period & Drive Sync Banner -->
+    <div class="bg-white border-b border-slate-200 px-4 md:px-8 py-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs md:text-sm">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span id="activePeriodBanner">TA 2026/2027 • Semester 1 (Ganjil)</span>
+          </span>
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span>Lokal saja (belum hubungkan Drive)</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="syncNow(true)" id="btnSyncNow" class="text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive
+          </button>
+          <button onclick="exportBackupJSON()" class="text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Backup (.json)
+          </button>
+        </div>
+      </div>
+
+      <!-- Drive Script URL Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 shrink-0 px-1">
+          <i data-lucide="hard-drive" class="w-4 h-4 text-indigo-600"></i>
+          <span>URL Drive Sync:</span>
+        </div>
+        <input
+          type="url"
+          id="driveWebhookInput"
+          placeholder="Tempel link Web App Google Apps Script di sini (https://script.google.com/macros/s/.../exec)"
+          class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+        />
+        <button onclick="saveDriveWebhookAndSync()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0 transition">
+          Simpan & Hubungkan
+        </button>
+      </div>
+    </div>
+
+    <!-- View Container -->
+    <div class="p-4 md:p-8 max-w-7xl w-full mx-auto flex-1">
+
+      <!-- ==================== VIEW: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Dashboard Ringkasan</h2>
+            <p class="text-sm text-slate-500">Pantau perkembangan akademik kelas reguler dan karya ekstrakurikuler mading.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openAddClassModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kelas
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Total Kelas Reguler</span>
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="school" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpiTotalClasses" class="text-2xl font-bold text-slate-900">0 Kelas</p>
+          </div>
+
+          <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Total Siswa Reguler</span>
+              <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpiTotalStudents" class="text-2xl font-bold text-slate-900">0 Siswa</p>
+          </div>
+
+          <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Rata-rata Nilai Akhir</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpiAvgScore" class="text-2xl font-bold text-slate-900">0.0</p>
+          </div>
+
+          <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Total Karya Mading</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="palette" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="kpiTotalMading" class="text-2xl font-bold text-slate-900">0 Karya</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">Daftar Kelas Reguler</h3>
+            <button onclick="switchMainView('reguler')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+              Kelola Semua Kelas <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="dashboardClassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: KELAS REGULER ==================== -->
+      <section id="view-reguler" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pilih Kelas:</span>
+              <button onclick="openAddClassModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Kelas
+              </button>
+            </div>
+            <div id="classActionButtons" class="flex items-center gap-1.5">
+              <button onclick="openRenameClassModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Ubah Nama
+              </button>
+              <button onclick="deleteCurrentClass()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Kelas
+              </button>
+            </div>
+          </div>
+          <div id="classPillsContainer" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar"></div>
+        </div>
+
+        <div id="noClassPlaceholder" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+            <i data-lucide="folder-plus" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-slate-800">Belum Ada Kelas di Periode Ini</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Tambahkan kelas baru secara manual atau salin daftar kelas dari semester/tahun ajaran sebelumnya.</p>
+          <div class="flex justify-center gap-2 pt-2">
+            <button onclick="openAddClassModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl">
+              + Tambah Kelas Baru
+            </button>
+            <button onclick="openCopyPeriodModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-xl">
+              Salin dari Periode Lain
+            </button>
+          </div>
+        </div>
+
+        <div id="activeClassWorkspace" class="space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchClassSubTab('grades')" id="subtab-grades" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                  Tugas Harian & UAS
+                </button>
+                <button onclick="switchClassSubTab('attendance')" id="subtab-attendance" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                  Absensi & Foto Siswa
+                </button>
+              </div>
+
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="studentSearchInput" oninput="renderActiveClassContent()" placeholder="Cari nama / NIS..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 w-44 sm:w-52" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openAddStudentModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Siswa
+              </button>
+
+              <button onclick="downloadExcelTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition" title="Unduh format Excel untuk impor siswa & absensi">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i> Template Excel
+              </button>
+
+              <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor Excel
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="importStudentsFromExcel(event)" class="hidden" />
+              </label>
+
+              <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+              <button onclick="exportClassToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Excel
+              </button>
+              <button onclick="exportClassToPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="panel-grades" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-700">Kolom Tugas Harian: <span id="taskCountBadge" class="text-indigo-600">3 / 15</span></span>
+                <button onclick="addTaskColumn()" id="btnAddTask" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Tugas
+                </button>
+                <button onclick="removeLastTaskColumn()" id="btnRemoveTask" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1 transition">
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i> Kurangi
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">Klik judul tugas (T1, T2...) untuk mengubah nama tugas. Nilai akhir memakai <b>UAS Perbaikan</b> jika diisi.</p>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead id="gradesTableHead" class="bg-slate-100 text-slate-700 border-b border-slate-200"></thead>
+                <tbody id="gradesTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-attendance" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-slate-600">Klik foto siswa untuk memperbesar atau mengganti foto. Gunakan tombol <b>+1</b> untuk pencatatan cepat.</p>
+              <div class="flex items-center gap-2 text-[11px] font-medium">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">H = Hadir</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700">S = Sakit</span>
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-700">I = Izin</span>
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700">A = Alpa</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3 font-semibold w-10">No</th>
+                    <th class="py-3 px-3 font-semibold">Siswa & Foto</th>
+                    <th class="py-3 px-3 font-semibold text-center">Hadir (H)</th>
+                    <th class="py-3 px-3 font-semibold text-center">Sakit (S)</th>
+                    <th class="py-3 px-3 font-semibold text-center">Izin (I)</th>
+                    <th class="py-3 px-3 font-semibold text-center">Alpa (A)</th>
+                    <th class="py-3 px-3 font-semibold text-center">Persentase Hadir</th>
+                    <th class="py-3 px-3 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: EKSTRAKURIKULER MADING ==================== -->
+      <section id="view-mading" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Ekstrakurikuler Mading</h2>
+            <p class="text-sm text-slate-500">Pilih siswa terdaftar untuk menambah karya (foto & judul); jumlah karya otomatis bertambah & portofolio siswa siap diunduh.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openMadingRosterModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Daftarkan Siswa Ekstra
+            </button>
+            <button onclick="openAddMadingWorkModal()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i> Tambah Karya Baru
+            </button>
+            <button onclick="exportAllPortfoliosPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="book-open" class="w-4 h-4"></i> Laporan Portofolio (PDF)
+            </button>
+            <button onclick="exportMadingToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button onclick="switchMadingSubTab('roster')" id="madingSub-roster" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> Daftar Siswa & Jumlah Karya
+              </button>
+              <button onclick="switchMadingSubTab('portfolio')" id="madingSub-portfolio" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Portofolio Karya Siswa
+              </button>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="madingSearchInput" oninput="renderMadingView()" placeholder="Cari siswa / kelas / judul..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 w-48 sm:w-60" />
+            </div>
+          </div>
+          <div class="text-xs text-slate-500">
+            Total Anggota: <b id="madingMemberCountBadge" class="text-slate-800">0</b> • Total Karya: <b id="madingTotalWorksBadge" class="text-indigo-700">0</b>
+          </div>
+        </div>
+
+        <div id="madingPanel-roster" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4 font-semibold w-10">No</th>
+                  <th class="py-3 px-4 font-semibold">Siswa & Foto</th>
+                  <th class="py-3 px-4 font-semibold">Kelas Asal</th>
+                  <th class="py-3 px-4 font-semibold text-center">Jumlah Karya</th>
+                  <th class="py-3 px-4 font-semibold">Karya Terakhir</th>
+                  <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="madingRosterTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="madingPanel-portfolio" class="hidden space-y-4">
+          <div id="madingPortfolioCards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="studentModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="studentModalTitle" class="font-bold text-slate-900">Tambah Siswa Baru</h3>
+        <button onclick="closeModal('studentModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveStudentForm(event)" class="space-y-3.5">
+        <input type="hidden" id="editStudentId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+          <input type="text" id="studentNameInput" required placeholder="Contoh: Ahmad Fauzi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIS / Nomor Absen (Opsional)</label>
+          <input type="text" id="studentNisInput" placeholder="Contoh: 2026001" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Siswa (Opsional - otomatis dikompres)</label>
+          <div class="flex items-center gap-3">
+            <img id="studentPhotoPreview" src="" class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 hidden" />
+            <input type="file" id="studentPhotoInput" accept="image/*" onchange="previewCompressedImage(event, 'studentPhotoPreview')" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('studentModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="madingRosterModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="madingRosterModalTitle" class="font-bold text-slate-900">Daftarkan Siswa Ekstrakurikuler</h3>
+        <button onclick="closeModal('madingRosterModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveMadingMemberForm(event)" class="space-y-3.5">
+        <input type="hidden" id="editMadingMemberId" />
+
+        <div id="pickFromRegulerBox" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+          <label class="block text-xs font-semibold text-indigo-950">Pilih Cepat dari Data Kelas Reguler (Otomatis Isi Nama, Kelas & Foto)</label>
+          <select id="regulerStudentPicker" onchange="applyPickedRegulerStudent()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500">
+            <option value="">-- Pilih siswa dari kelas reguler --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Siswa *</label>
+            <input type="text" id="madingMemberName" required placeholder="Nama siswa" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas Asal *</label>
+            <input type="text" id="madingMemberClass" required placeholder="Contoh: XI IPA 2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Siswa (Opsional)</label>
+          <div class="flex items-center gap-3">
+            <img id="madingMemberPhotoPreview" src="" class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 hidden" />
+            <input type="file" id="madingMemberPhotoInput" accept="image/*" onchange="previewCompressedImage(event, 'madingMemberPhotoPreview')" class="text-xs text-slate-600" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('madingRosterModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700">Simpan Anggota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="madingWorkModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900">Tambah Karya Mading Siswa</h3>
+        <button onclick="closeModal('madingWorkModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveMadingWorkForm(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa *</label>
+          <select id="workMemberSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 bg-white"></select>
+          <p class="text-[11px] text-slate-500 mt-1">Jumlah karya siswa akan otomatis bertambah +1.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul / Tema Karya *</label>
+          <input type="text" id="workTitleInput" required placeholder="Contoh: Poster Literasi Digital" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Karya Mading *</label>
+          <img id="workPhotoPreview" class="w-full h-36 rounded-xl object-cover bg-slate-50 border border-slate-200 mb-2 hidden" />
+          <input type="file" id="workPhotoInput" accept="image/*" required onchange="previewCompressedImage(event, 'workPhotoPreview', 640)" class="w-full text-xs text-slate-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('madingWorkModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-violet-600 rounded-xl hover:bg-violet-700">Simpan Karya (+1)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="classModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="classModalTitle" class="font-bold text-slate-900">Tambah Kelas Baru</h3>
+        <button onclick="closeModal('classModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveClassForm(event)" class="space-y-4">
+        <input type="hidden" id="classModalMode" value="add" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kelas *</label>
+          <input type="text" id="classNameInput" required placeholder="Contoh: X Merdeka 1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('classModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="newYearModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900">Tambah Tahun Ajaran Baru</h3>
+        <button onclick="closeModal('newYearModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveNewYear(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Ajaran *</label>
+          <input type="text" id="newYearInput" required placeholder="Contoh: 2027/2028" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('newYearModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl">Tambahkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="copyPeriodModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900">Salin Kelas & Siswa dari Periode Lain</h3>
+        <button onclick="closeModal('copyPeriodModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Menyalin struktur kelas, daftar nama siswa, dan foto profil siswa ke periode aktif saat ini. Nilai tugas, UAS, dan absensi akan dimulai dari 0.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Periode Sumber</label>
+          <select id="copySourceSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('copyPeriodModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+          <button type="button" onclick="executeCopyPeriod()" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700">Salin Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="imageLightboxModal" onclick="closeModal('imageLightboxModal')" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <h4 id="lightboxTitle" class="font-bold text-sm text-slate-800">Preview Foto</h4>
+        <button onclick="closeModal('imageLightboxModal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <img id="lightboxImage" src="" class="max-h-[70vh] w-auto mx-auto rounded-xl object-contain border border-slate-200" />
+    </div>
+  </div>
+
+  <div id="apkGuideModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-indigo-600"></i> Cara Menjadikan Aplikasi HP / File .APK
+        </h3>
+        <button onclick="closeModal('apkGuideModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-950 space-y-1.5">
+          <p class="font-bold text-sm">Opsi 1: Bungkus File HTML Ini Menjadi File .APK (Android)</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>Simpan file <b>index.html</b> ini di HP atau laptop Anda.</li>
+            <li>Buka layanan konverter HTML ke APK seperti <b>WebIntoApp.com</b> atau software PC <b>Website 2 APK Builder</b>.</li>
+            <li>Unggah file HTML ini, beri nama aplikasi <b>EduManage</b>, lalu unduh file <b>.apk</b>-nya.</li>
+            <li>Instal di HP Android Anda.</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-950 space-y-1.5">
+          <p class="font-bold text-sm">Opsi 2: Tambah ke Layar Utama (PWA / Shortcut)</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>Buka link website EduManage di Chrome HP atau Safari iPhone.</li>
+            <li>Ketuk menu <b>Titik Tiga / Share</b> lalu pilih <b>Add to Home screen / Tambah ke Layar Utama</b>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('apkGuideModal')" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'edumanage_v4_database';
+    const WEBHOOK_KEY = 'edumanage_drive_webhook_url';
+    const LEGACY_KEYS = ['edumanage_v3_database'];
+
+    let driveWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
+    let syncDebounceTimer = null;
+    let isSyncing = false;
+
+    function createDefaultClasses() {
+      const classes = [];
+      for (let i = 1; i <= 11; i++) {
+        classes.push({
+          id: 'cls_' + Date.now() + '_' + i,
+          name: 'Kelas ' + i,
+          taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'],
+          students: []
+        });
+      }
+      return classes;
+    }
+
+    function createEmptyPeriodData() {
+      return {
+        classes: createDefaultClasses(),
+        madingMembers: []
+      };
+    }
+
+    let appState = {
+      updatedAt: '',
+      years: ['2026/2027'],
+      activeYear: '2026/2027',
+      activeSemester: '1',
+      periods: {
+        '2026/2027_1': createEmptyPeriodData()
+      }
+    };
+
+    let currentMainView = 'dashboard';
+    let currentClassId = null;
+    let currentClassSubTab = 'grades';
+    let madingSubTab = 'roster';
+
+    function setSyncStatus(mode, label) {
+      const badge = document.getElementById('syncStatusBadge');
+      const styles = {
+        idle: 'bg-slate-100 text-slate-600',
+        syncing: 'bg-amber-50 text-amber-700 border border-amber-200',
+        ok: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        error: 'bg-rose-50 text-rose-700 border border-rose-200'
+      };
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${styles[mode] || styles.idle}`;
+      badge.innerHTML = `<i data-lucide="${mode === 'syncing' ? 'loader-2' : 'cloud'}" class="w-3.5 h-3.5 ${mode === 'syncing' ? 'animate-spin' : ''}"></i><span>${escapeHtml(label)}</span>`;
+      lucide.createIcons();
+    }
+
+    function migratePeriodData(rawPeriod) {
+      const migrated = {
+        classes: Array.isArray(rawPeriod?.classes) ? rawPeriod.classes : createDefaultClasses(),
+        madingMembers: []
+      };
+
+      if (Array.isArray(rawPeriod?.madingMembers)) {
+        migrated.madingMembers = rawPeriod.madingMembers.map(m => ({
+          id: m.id || ('mm_' + Math.random().toString(36).slice(2, 8)),
+          name: m.name || '',
+          className: m.className || '',
+          photo: m.photo || '',
+          works: Array.isArray(m.works) ? m.works : []
+        }));
+      } else if (Array.isArray(rawPeriod?.mading)) {
+        rawPeriod.mading.forEach((oldItem, idx) => {
+          const works = [];
+          const count = parseInt(oldItem.workCount) || 0;
+          for (let i = 0; i < count; i++) {
+            works.push({
+              id: 'wk_' + Date.now() + '_' + idx + '_' + i,
+              title: oldItem.note || `Karya Mading ${i + 1}`,
+              photo: i === 0 ? (oldItem.workPhoto || '') : '',
+              date: new Date().toISOString().slice(0, 10)
+            });
+          }
+          migrated.madingMembers.push({
+            id: oldItem.id || ('mm_' + Date.now() + '_' + idx),
+            name: oldItem.studentName || 'Siswa',
+            className: oldItem.studentClass || '-',
+            photo: oldItem.studentPhoto || '',
+            works
+          });
+        });
+      }
+
+      return migrated;
+    }
+
+    function normalizeState(parsed) {
+      const years = Array.isArray(parsed?.years) && parsed.years.length > 0 ? parsed.years : ['2026/2027'];
+      const activeYear = years.includes(parsed?.activeYear) ? parsed.activeYear : years[0];
+      const activeSemester = parsed?.activeSemester === '2' ? '2' : '1';
+      const updatedAt = parsed?.updatedAt || '';
+      const periods = {};
+
+      if (parsed?.periods && typeof parsed.periods === 'object') {
+        Object.keys(parsed.periods).forEach(k => {
+          periods[k] = migratePeriodData(parsed.periods[k]);
+        });
+      }
+
+      return { updatedAt, years, activeYear, activeSemester, periods };
+    }
+
+    function loadDatabase() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const legacyKey of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(legacyKey);
+            if (legacyRaw) {
+              raw = legacyRaw;
+              break;
+            }
+          }
+        }
+        if (raw) {
+          appState = normalizeState(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.error('Gagal memuat database lokal:', e);
+      }
+      ensureActivePeriodExists();
+      saveLocalOnly();
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateStorageIndicator();
+      } catch (e) {
+        alert('Penyimpanan penuh! Harap unduh Backup (.json) atau kurangi ukuran foto.');
+      }
+    }
+
+    function saveDatabase() {
+      appState.updatedAt = new Date().toISOString();
+      saveLocalOnly();
+      scheduleDrivePush();
+    }
+
+    function saveDriveWebhookAndSync() {
+      const url = document.getElementById('driveWebhookInput').value.trim();
+      if (!url) {
+        driveWebhookUrl = '';
+        localStorage.removeItem(WEBHOOK_KEY);
+        setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+        return;
+      }
+      driveWebhookUrl = url;
+      localStorage.setItem(WEBHOOK_KEY, driveWebhookUrl);
+      syncNow(true);
+    }
+
+    function scheduleDrivePush() {
+      if (!driveWebhookUrl) return;
+      clearTimeout(syncDebounceTimer);
+      setSyncStatus('syncing', 'Menyimpan ke Drive...');
+      syncDebounceTimer = setTimeout(() => {
+        pushToDrive();
+      }, 700);
+    }
+
+    async function pushToDrive() {
+      if (!driveWebhookUrl || isSyncing) return;
+      isSyncing = true;
+      setSyncStatus('syncing', 'Sinkron ke Drive...');
+      try {
+        await fetch(driveWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data: appState })
+        });
+        setSyncStatus('ok', 'Tersinkron ke Drive');
+      } catch (err) {
+        setSyncStatus('error', 'Gagal kirim ke Drive');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullFromDrive(showAlertOnFail = false) {
+      if (!driveWebhookUrl) {
+        setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+        return;
+      }
+      setSyncStatus('syncing', 'Mengambil dari Drive...');
+      try {
+        const res = await fetch(driveWebhookUrl, { method: 'GET', cache: 'no-store' });
+        const json = await res.json();
+        if (json && json.data && json.data.periods) {
+          const remoteState = normalizeState(json.data);
+          const remoteTime = new Date(remoteState.updatedAt || json.updatedAt || 0).getTime();
+          const localTime = new Date(appState.updatedAt || 0).getTime();
+
+          if (remoteTime >= localTime || !appState.updatedAt) {
+            appState = remoteState;
+            currentClassId = null;
+            ensureActivePeriodExists();
+            saveLocalOnly();
+            refreshAllUI();
+          }
+          setSyncStatus('ok', 'Tersinkron dengan Drive');
+        } else {
+          setSyncStatus('ok', 'Drive siap dipakai');
+        }
+      } catch (err) {
+        setSyncStatus('error', 'Cek URL Drive / koneksi');
+        if (showAlertOnFail) {
+          alert('Tidak dapat terhubung ke URL Google Drive Sync. Pastikan URL berakhiran /exec dan akses Web App diatur ke "Anyone".');
+        }
+      }
+    }
+
+    async function syncNow(showAlertOnFail = false) {
+      if (!driveWebhookUrl) {
+        if (showAlertOnFail) {
+          alert('Tempelkan dulu URL Web App Google Apps Script di kolom "URL Drive Sync" lalu klik Simpan & Hubungkan.');
+        }
+        return;
+      }
+      await pullFromDrive(showAlertOnFail);
+      await pushToDrive();
+    }
+
+    function getPeriodKey(year = appState.activeYear, sem = appState.activeSemester) {
+      return `${year}_${sem}`;
+    }
+
+    function ensureActivePeriodExists() {
+      const key = getPeriodKey();
+      if (!appState.periods[key]) {
+        appState.periods[key] = createEmptyPeriodData();
+      }
+      const period = appState.periods[key];
+      if (!currentClassId || !period.classes.some(c => c.id === currentClassId)) {
+        currentClassId = period.classes.length > 0 ? period.classes[0].id : null;
+      }
+    }
+
+    function getActivePeriod() {
+      ensureActivePeriodExists();
+      return appState.periods[getPeriodKey()];
+    }
+
+    function getActiveClass() {
+      const period = getActivePeriod();
+      return period.classes.find(c => c.id === currentClassId) || null;
+    }
+
+    function updateStorageIndicator() {
+      const dataStr = localStorage.getItem(STORAGE_KEY) || '';
+      const bytes = new Blob([dataStr]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const mb = (bytes / (1024 * 1024)).toFixed(2);
+      const text = bytes > 1024 * 1024 ? `${mb} MB` : `${kb} KB`;
+      const pct = Math.min(100, Math.max(2, (bytes / (5 * 1024 * 1024)) * 100));
+
+      document.getElementById('storageUsageText').textContent = text;
+      const bar = document.getElementById('storageUsageBar');
+      bar.style.width = pct + '%';
+      bar.className = 'h-full rounded-full transition-all ' + (pct > 80 ? 'bg-rose-400' : pct > 55 ? 'bg-amber-400' : 'bg-emerald-400');
+    }
+
+    // ==================== PERIOD & NAVIGATION ====================
+    function renderPeriodControls() {
+      const yearSelect = document.getElementById('yearSelect');
+      yearSelect.innerHTML = appState.years.map(y =>
+        `<option value="${y}" ${y === appState.activeYear ? 'selected' : ''}>TA ${y}</option>`
+      ).join('');
+
+      document.getElementById('semesterSelect').value = appState.activeSemester;
+      const semLabel = appState.activeSemester === '1' ? 'Semester 1 (Ganjil)' : 'Semester 2 (Genap)';
+      document.getElementById('activePeriodBanner').textContent = `TA ${appState.activeYear} • ${semLabel}`;
+      document.getElementById('mobilePeriodBadge').textContent = `TA ${appState.activeYear} • Sem ${appState.activeSemester}`;
+      document.getElementById('driveWebhookInput').value = driveWebhookUrl;
+    }
+
+    function changePeriod() {
+      appState.activeYear = document.getElementById('yearSelect').value;
+      appState.activeSemester = document.getElementById('semesterSelect').value;
+      currentClassId = null;
+      ensureActivePeriodExists();
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    function openNewYearModal() {
+      document.getElementById('newYearInput').value = '';
+      openModal('newYearModal');
+    }
+
+    function saveNewYear(e) {
+      e.preventDefault();
+      const val = document.getElementById('newYearInput').value.trim();
+      if (!val) return;
+      if (!appState.years.includes(val)) {
+        appState.years.push(val);
+        appState.years.sort();
+      }
+      appState.activeYear = val;
+      currentClassId = null;
+      ensureActivePeriodExists();
+      saveDatabase();
+      closeModal('newYearModal');
+      refreshAllUI();
+    }
+
+    function openCopyPeriodModal() {
+      const select = document.getElementById('copySourceSelect');
+      const currentKey = getPeriodKey();
+      const keys = Object.keys(appState.periods).filter(k => k !== currentKey);
+
+      if (keys.length === 0) {
+        alert('Belum ada periode lain yang tersimpan untuk disalin.');
+        return;
+      }
+
+      select.innerHTML = keys.map(k => {
+        const [yr, sm] = k.split('_');
+        const p = appState.periods[k];
+        return `<option value="${k}">TA ${yr} - Semester ${sm} (${p.classes.length} Kelas)</option>`;
+      }).join('');
+
+      openModal('copyPeriodModal');
+    }
+
+    function executeCopyPeriod() {
+      const srcKey = document.getElementById('copySourceSelect').value;
+      const srcPeriod = appState.periods[srcKey];
+      if (!srcPeriod) return;
+      if (!confirm('Salin daftar kelas & siswa dari periode tersebut? Kelas yang ada di periode aktif saat ini akan diganti.')) return;
+
+      const clonedClasses = srcPeriod.classes.map((cls, idx) => ({
+        id: 'cls_' + Date.now() + '_' + idx,
+        name: cls.name,
+        taskNames: [...cls.taskNames],
+        students: cls.students.map((st, sIdx) => ({
+          id: 'st_' + Date.now() + '_' + idx + '_' + sIdx,
+          name: st.name,
+          nis: st.nis || '',
+          photo: st.photo || '',
+          tasks: {},
+          uasAsli: '',
+          uasPerbaikan: '',
+          hadir: 0,
+          sakit: 0,
+          izin: 0,
+          alpa: 0
+        }))
+      }));
+
+      const targetPeriod = getActivePeriod();
+      targetPeriod.classes = clonedClasses;
+      currentClassId = clonedClasses.length > 0 ? clonedClasses[0].id : null;
+      saveDatabase();
+      closeModal('copyPeriodModal');
+      refreshAllUI();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function switchMainView(view) {
+      currentMainView = view;
+      ['dashboard', 'reguler', 'mading'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById('nav-' + v);
+        if (v === view) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-indigo-200 hover:bg-indigo-900/70 hover:text-white transition';
+        }
+      });
+
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarOverlay').classList.add('hidden');
+      }
+
+      refreshAllUI();
+    }
+
+    // ==================== CALCULATIONS ====================
+    function calculateStudentScores(student, taskCount) {
+      let sumTasks = 0;
+      let filledTasks = 0;
+      for (let i = 0; i < taskCount; i++) {
+        const val = parseFloat(student.tasks?.[i]);
+        if (!isNaN(val)) {
+          sumTasks += val;
+          filledTasks++;
+        }
+      }
+      const avgTask = filledTasks > 0 ? (sumTasks / filledTasks) : 0;
+
+      const uasAsli = parseFloat(student.uasAsli);
+      const uasPerbaikan = parseFloat(student.uasPerbaikan);
+      const effectiveUas = !isNaN(uasPerbaikan) ? uasPerbaikan : (!isNaN(uasAsli) ? uasAsli : 0);
+      const hasUas = !isNaN(uasPerbaikan) || !isNaN(uasAsli);
+
+      let finalScore = 0;
+      if (filledTasks > 0 && hasUas) {
+        finalScore = (avgTask * 0.6) + (effectiveUas * 0.4);
+      } else if (filledTasks > 0) {
+        finalScore = avgTask;
+      } else if (hasUas) {
+        finalScore = effectiveUas;
+      }
+
+      return {
+        avgTask: avgTask.toFixed(1),
+        effectiveUas: hasUas ? effectiveUas : '-',
+        finalScore: finalScore.toFixed(1),
+        finalNumeric: finalScore
+      };
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      const period = getActivePeriod();
+      let totalStudents = 0;
+      let totalScoreSum = 0;
+      let scoredStudents = 0;
+
+      period.classes.forEach(cls => {
+        totalStudents += cls.students.length;
+        cls.students.forEach(st => {
+          const sc = calculateStudentScores(st, cls.taskNames.length);
+          if (sc.finalNumeric > 0) {
+            totalScoreSum += sc.finalNumeric;
+            scoredStudents++;
+          }
+        });
+      });
+
+      const totalMadingWorks = period.madingMembers.reduce((acc, m) => acc + (m.works?.length || 0), 0);
+
+      document.getElementById('kpiTotalClasses').textContent = `${period.classes.length} Kelas`;
+      document.getElementById('kpiTotalStudents').textContent = `${totalStudents} Siswa`;
+      document.getElementById('kpiAvgScore').textContent = scoredStudents > 0 ? (totalScoreSum / scoredStudents).toFixed(1) : '0.0';
+      document.getElementById('kpiTotalMading').textContent = `${totalMadingWorks} Karya`;
+
+      document.getElementById('sidebarClassCount').textContent = period.classes.length;
+      document.getElementById('sidebarMadingCount').textContent = totalMadingWorks;
+
+      const grid = document.getElementById('dashboardClassGrid');
+      if (period.classes.length === 0) {
+        grid.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Belum ada kelas terdaftar pada periode ini.</p>`;
+        return;
+      }
+
+      grid.innerHTML = period.classes.map(cls => {
+        let clsSum = 0;
+        let clsCount = 0;
+        cls.students.forEach(st => {
+          const sc = calculateStudentScores(st, cls.taskNames.length);
+          if (sc.finalNumeric > 0) {
+            clsSum += sc.finalNumeric;
+            clsCount++;
+          }
+        });
+        const clsAvg = clsCount > 0 ? (clsSum / clsCount).toFixed(1) : '-';
+
+        return `
+          <div onclick="openClassFromDashboard('${cls.id}')" class="p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition group">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-slate-800 group-hover:text-indigo-700">${escapeHtml(cls.name)}</h4>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${cls.students.length} Siswa</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>${cls.taskNames.length} Kolom Tugas</span>
+              <span>Rata-rata: <b class="text-slate-800">${clsAvg}</b></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClassFromDashboard(classId) {
+      currentClassId = classId;
+      switchMainView('reguler');
+    }
+
+    // ==================== KELAS REGULER ====================
+    function renderRegulerView() {
+      const period = getActivePeriod();
+      const pillsContainer = document.getElementById('classPillsContainer');
+
+      pillsContainer.innerHTML = period.classes.map(cls => {
+        const active = cls.id === currentClassId;
+        return `
+          <button onclick="selectClass('${cls.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${
+            active
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            <span>${escapeHtml(cls.name)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-indigo-500 text-white' : 'bg-white text-slate-600'}">${cls.students.length}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeClass = getActiveClass();
+      const hasClass = !!activeClass;
+      document.getElementById('noClassPlaceholder').classList.toggle('hidden', hasClass);
+      document.getElementById('activeClassWorkspace').classList.toggle('hidden', !hasClass);
+      document.getElementById('classActionButtons').classList.toggle('hidden', !hasClass);
+
+      if (hasClass) {
+        switchClassSubTab(currentClassSubTab, false);
+        renderActiveClassContent();
+      }
+    }
+
+    function selectClass(classId) {
+      currentClassId = classId;
+      renderRegulerView();
+    }
+
+    function switchClassSubTab(tab, rerender = true) {
+      currentClassSubTab = tab;
+      ['grades', 'attendance'].forEach(t => {
+        const btn = document.getElementById('subtab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === tab) {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          panel.classList.add('hidden');
+        }
+      });
+      if (rerender) renderActiveClassContent();
+    }
+
+    function renderActiveClassContent() {
+      const cls = getActiveClass();
+      if (!cls) return;
+
+      const query = (document.getElementById('studentSearchInput').value || '').toLowerCase();
+      const filteredStudents = cls.students.filter(s =>
+        s.name.toLowerCase().includes(query) || (s.nis && s.nis.toLowerCase().includes(query))
+      );
+
+      const taskCount = cls.taskNames.length;
+      document.getElementById('taskCountBadge').textContent = `${taskCount} / 15`;
+      document.getElementById('btnAddTask').disabled = taskCount >= 15;
+      document.getElementById('btnAddTask').classList.toggle('opacity-50', taskCount >= 15);
+      document.getElementById('btnRemoveTask').disabled = taskCount <= 1;
+      document.getElementById('btnRemoveTask').classList.toggle('opacity-50', taskCount <= 1);
+
+      const thead = document.getElementById('gradesTableHead');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3 font-semibold w-10">No</th>
+          <th class="py-3 px-3 font-semibold min-w-[170px] sticky left-0 bg-slate-100 z-10">Nama Siswa</th>
+          ${cls.taskNames.map((tName, idx) => `
+            <th class="py-2.5 px-2 font-semibold text-center min-w-[74px]">
+              <button onclick="renameTaskColumn(${idx})" class="hover:text-indigo-600 underline decoration-dotted" title="Klik untuk ganti judul tugas">
+                ${escapeHtml(tName)}
+              </button>
+            </th>
+          `).join('')}
+          <th class="py-3 px-2 font-semibold text-center bg-indigo-50/70 text-indigo-900 min-w-[72px]">Rata Tugas</th>
+          <th class="py-3 px-2 font-semibold text-center bg-amber-50/80 text-amber-900 min-w-[82px]">UAS Asli</th>
+          <th class="py-3 px-2 font-semibold text-center bg-emerald-50/80 text-emerald-900 min-w-[92px]">UAS Perbaikan</th>
+          <th class="py-3 px-3 font-semibold text-center bg-slate-200/70 text-slate-900 min-w-[82px]">Nilai Akhir</th>
+          <th class="py-3 px-3 font-semibold text-right">Aksi</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById('gradesTableBody');
+      if (filteredStudents.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cls.taskNames.length + 7}" class="py-8 text-center text-slate-400">Belum ada data siswa. Klik <b>+ Tambah Siswa</b> atau <b>Impor Excel</b>.</td></tr>`;
+      } else {
+        tbody.innerHTML = filteredStudents.map((st, idx) => {
+          const scores = calculateStudentScores(st, cls.taskNames.length);
+          const avatarHtml = st.photo
+            ? `<img src="${st.photo}" onclick="openLightbox('${escapeHtml(st.name)}', '${st.photo}')" class="w-7 h-7 rounded-full object-cover cursor-pointer border border-slate-200 shrink-0" />`
+            : `<div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">${getInitials(st.name)}</div>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2 px-3 sticky left-0 bg-white z-10">
+                <div class="flex items-center gap-2">
+                  ${avatarHtml}
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-800 truncate">${escapeHtml(st.name)}</p>
+                    ${st.nis ? `<p class="text-[10px] text-slate-400">${escapeHtml(st.nis)}</p>` : ''}
+                  </div>
+                </div>
+              </td>
+              ${cls.taskNames.map((_, tIdx) => `
+                <td class="py-1.5 px-1.5 text-center">
+                  <input type="number" min="0" max="100" step="0.1"
+                    value="${st.tasks?.[tIdx] ?? ''}"
+                    onchange="updateStudentTask('${st.id}', ${tIdx}, this.value)"
+                    class="w-14 text-center py-1 px-1 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 bg-slate-50/50 focus:bg-white" />
+                </td>
+              `).join('')}
+              <td class="py-2 px-2 text-center font-semibold text-indigo-700 bg-indigo-50/30">${scores.avgTask}</td>
+              <td class="py-1.5 px-1.5 text-center bg-amber-50/30">
+                <input type="number" min="0" max="100" step="0.1"
+                  value="${st.uasAsli ?? ''}"
+                  onchange="updateStudentField('${st.id}', 'uasAsli', this.value)"
+                  class="w-16 text-center py-1 px-1 border border-amber-200 rounded-lg focus:outline-none focus:border-amber-500 bg-white" />
+              </td>
+              <td class="py-1.5 px-1.5 text-center bg-emerald-50/30">
+                <input type="number" min="0" max="100" step="0.1"
+                  value="${st.uasPerbaikan ?? ''}"
+                  placeholder="-"
+                  onchange="updateStudentField('${st.id}', 'uasPerbaikan', this.value)"
+                  class="w-16 text-center py-1 px-1 border border-emerald-200 rounded-lg focus:outline-none focus:border-emerald-500 bg-white" />
+              </td>
+              <td class="py-2 px-3 text-center font-bold text-slate-900 bg-slate-100/60">${scores.finalScore}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">
+                <button onclick="openEditStudentModal('${st.id}')" class="p-1 text-slate-400 hover:text-indigo-600" title="Edit Siswa"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteStudent('${st.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Hapus Siswa"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const attBody = document.getElementById('attendanceTableBody');
+      if (filteredStudents.length === 0) {
+        attBody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data siswa di kelas ini.</td></tr>`;
+      } else {
+        attBody.innerHTML = filteredStudents.map((st, idx) => {
+          const h = parseInt(st.hadir) || 0;
+          const s = parseInt(st.sakit) || 0;
+          const i = parseInt(st.izin) || 0;
+          const a = parseInt(st.alpa) || 0;
+          const totalDays = h + s + i + a;
+          const pct = totalDays > 0 ? Math.round((h / totalDays) * 100) + '%' : '-';
+
+          const photoBox = st.photo
+            ? `<img src="${st.photo}" onclick="openLightbox('${escapeHtml(st.name)}', '${st.photo}')" class="w-10 h-10 rounded-xl object-cover cursor-pointer border border-slate-200 shrink-0" />`
+            : `<div onclick="openEditStudentModal('${st.id}')" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 hover:text-indigo-600 border border-dashed border-slate-300 flex items-center justify-center cursor-pointer shrink-0" title="Tambah foto"><i data-lucide="camera" class="w-4 h-4"></i></div>`;
+
+          const renderAttControl = (field, val, colorClass) => `
+            <div class="inline-flex items-center gap-1">
+              <input type="number" min="0" value="${val}" onchange="updateStudentAttendance('${st.id}', '${field}', this.value)"
+                class="w-12 text-center py-1 border border-slate-200 rounded-lg font-semibold ${colorClass}" />
+              <button onclick="incrementAttendance('${st.id}', '${field}')" class="px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">+1</button>
+            </div>
+          `;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-3">
+                  ${photoBox}
+                  <div>
+                    <p class="font-semibold text-slate-800">${escapeHtml(st.name)}</p>
+                    <p class="text-[11px] text-slate-400">${st.nis ? 'NIS: ' + escapeHtml(st.nis) : 'Tanpa NIS'}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-center">${renderAttControl('hadir', h, 'text-emerald-700')}</td>
+              <td class="py-2.5 px-3 text-center">${renderAttControl('sakit', s, 'text-amber-700')}</td>
+              <td class="py-2.5 px-3 text-center">${renderAttControl('izin', i, 'text-sky-700')}</td>
+              <td class="py-2.5 px-3 text-center">${renderAttControl('alpa', a, 'text-rose-700')}</td>
+              <td class="py-2.5 px-3 text-center font-bold text-slate-700">${pct}</td>
+              <td class="py-2.5 px-3 text-right">
+                <button onclick="openEditStudentModal('${st.id}')" class="text-xs text-indigo-600 hover:underline font-medium">Foto / Edit</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function openAddClassModal() {
+      document.getElementById('classModalTitle').textContent = 'Tambah Kelas Baru';
+      document.getElementById('classModalMode').value = 'add';
+      document.getElementById('classNameInput').value = '';
+      openModal('classModal');
+    }
+
+    function openRenameClassModal() {
+      const cls = getActiveClass();
+      if (!cls) return;
+      document.getElementById('classModalTitle').textContent = 'Ubah Nama Kelas';
+      document.getElementById('classModalMode').value = 'rename';
+      document.getElementById('classNameInput').value = cls.name;
+      openModal('classModal');
+    }
+
+    function saveClassForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('classNameInput').value.trim();
+      if (!name) return;
+      const mode = document.getElementById('classModalMode').value;
+      const period = getActivePeriod();
+
+      if (mode === 'add') {
+        const newCls = {
+          id: 'cls_' + Date.now(),
+          name,
+          taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'],
+          students: []
+        };
+        period.classes.push(newCls);
+        currentClassId = newCls.id;
+      } else {
+        const cls = getActiveClass();
+        if (cls) cls.name = name;
+      }
+
+      saveDatabase();
+      closeModal('classModal');
+      refreshAllUI();
+    }
+
+    function deleteCurrentClass() {
+      const cls = getActiveClass();
+      if (!cls) return;
+      if (!confirm(`Hapus kelas "${cls.name}" beserta seluruh data nilai & absensi siswanya?`)) return;
+
+      const period = getActivePeriod();
+      period.classes = period.classes.filter(c => c.id !== cls.id);
+      currentClassId = period.classes.length > 0 ? period.classes[0].id : null;
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    function addTaskColumn() {
+      const cls = getActiveClass();
+      if (!cls || cls.taskNames.length >= 15) return;
+      cls.taskNames.push('Tugas ' + (cls.taskNames.length + 1));
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    function removeLastTaskColumn() {
+      const cls = getActiveClass();
+      if (!cls || cls.taskNames.length <= 1) return;
+      if (!confirm(`Hapus kolom "${cls.taskNames[cls.taskNames.length - 1]}"?`)) return;
+      cls.taskNames.pop();
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    function renameTaskColumn(idx) {
+      const cls = getActiveClass();
+      if (!cls) return;
+      const newTitle = prompt('Masukkan judul baru untuk kolom tugas ini:', cls.taskNames[idx]);
+      if (newTitle && newTitle.trim()) {
+        cls.taskNames[idx] = newTitle.trim();
+        saveDatabase();
+        renderActiveClassContent();
+      }
+    }
+
+    function openAddStudentModal() {
+      document.getElementById('studentModalTitle').textContent = 'Tambah Siswa Baru';
+      document.getElementById('editStudentId').value = '';
+      document.getElementById('studentNameInput').value = '';
+      document.getElementById('studentNisInput').value = '';
+      document.getElementById('studentPhotoInput').value = '';
+      const prev = document.getElementById('studentPhotoPreview');
+      prev.src = '';
+      prev.classList.add('hidden');
+      openModal('studentModal');
+    }
+
+    function openEditStudentModal(studentId) {
+      const cls = getActiveClass();
+      const st = cls?.students.find(s => s.id === studentId);
+      if (!st) return;
+
+      document.getElementById('studentModalTitle').textContent = 'Edit Data & Foto Siswa';
+      document.getElementById('editStudentId').value = st.id;
+      document.getElementById('studentNameInput').value = st.name;
+      document.getElementById('studentNisInput').value = st.nis || '';
+      document.getElementById('studentPhotoInput').value = '';
+
+      const prev = document.getElementById('studentPhotoPreview');
+      if (st.photo) {
+        prev.src = st.photo;
+        prev.classList.remove('hidden');
+      } else {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
+      openModal('studentModal');
+    }
+
+    function saveStudentForm(e) {
+      e.preventDefault();
+      const cls = getActiveClass();
+      if (!cls) return;
+
+      const id = document.getElementById('editStudentId').value;
+      const name = document.getElementById('studentNameInput').value.trim();
+      const nis = document.getElementById('studentNisInput').value.trim();
+      const prev = document.getElementById('studentPhotoPreview');
+      const photo = !prev.classList.contains('hidden') ? prev.src : '';
+
+      if (id) {
+        const st = cls.students.find(s => s.id === id);
+        if (st) {
+          st.name = name;
+          st.nis = nis;
+          if (photo) st.photo = photo;
+        }
+      } else {
+        cls.students.push({
+          id: 'st_' + Date.now(),
+          name,
+          nis,
+          photo,
+          tasks: {},
+          uasAsli: '',
+          uasPerbaikan: '',
+          hadir: 0,
+          sakit: 0,
+          izin: 0,
+          alpa: 0
+        });
+      }
+
+      saveDatabase();
+      closeModal('studentModal');
+      refreshAllUI();
+    }
+
+    function deleteStudent(studentId) {
+      const cls = getActiveClass();
+      if (!cls) return;
+      if (!confirm('Hapus siswa ini dari kelas?')) return;
+      cls.students = cls.students.filter(s => s.id !== studentId);
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    function updateStudentTask(studentId, taskIdx, val) {
+      const cls = getActiveClass();
+      const st = cls?.students.find(s => s.id === studentId);
+      if (!st) return;
+      if (!st.tasks) st.tasks = {};
+      st.tasks[taskIdx] = val === '' ? '' : parseFloat(val);
+      saveDatabase();
+      renderActiveClassContent();
+      renderDashboard();
+    }
+
+    function updateStudentField(studentId, field, val) {
+      const cls = getActiveClass();
+      const st = cls?.students.find(s => s.id === studentId);
+      if (!st) return;
+      st[field] = val === '' ? '' : parseFloat(val);
+      saveDatabase();
+      renderActiveClassContent();
+      renderDashboard();
+    }
+
+    function updateStudentAttendance(studentId, field, val) {
+      const cls = getActiveClass();
+      const st = cls?.students.find(s => s.id === studentId);
+      if (!st) return;
+      st[field] = Math.max(0, parseInt(val) || 0);
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    function incrementAttendance(studentId, field) {
+      const cls = getActiveClass();
+      const st = cls?.students.find(s => s.id === studentId);
+      if (!st) return;
+      st[field] = (parseInt(st[field]) || 0) + 1;
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    // ==================== EKSTRAKURIKULER MADING ====================
+    function switchMadingSubTab(tab) {
+      madingSubTab = tab;
+      ['roster', 'portfolio'].forEach(t => {
+        const btn = document.getElementById('madingSub-' + t);
+        if (t === tab) {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs transition flex items-center gap-1.5';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+        }
+      });
+      document.getElementById('madingPanel-roster').classList.toggle('hidden', tab !== 'roster');
+      document.getElementById('madingPanel-portfolio').classList.toggle('hidden', tab !== 'portfolio');
+    }
+
+    function renderMadingView() {
+      switchMadingSubTab(madingSubTab);
+      const period = getActivePeriod();
+      const query = (document.getElementById('madingSearchInput').value || '').toLowerCase();
+
+      const totalWorksAll = period.madingMembers.reduce((sum, m) => sum + (m.works?.length || 0), 0);
+      document.getElementById('madingMemberCountBadge').textContent = period.madingMembers.length;
+      document.getElementById('madingTotalWorksBadge').textContent = totalWorksAll;
+
+      const filteredMembers = period.madingMembers.filter(m => {
+        const matchMember = m.name.toLowerCase().includes(query) || m.className.toLowerCase().includes(query);
+        const matchWork = (m.works || []).some(w => (w.title || '').toLowerCase().includes(query));
+        return matchMember || matchWork;
+      });
+
+      const tbody = document.getElementById('madingRosterTableBody');
+      if (filteredMembers.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400">
+              Belum ada siswa ekstrakurikuler mading. Klik <b>Daftarkan Siswa Ekstra</b> terlebih dahulu, lalu gunakan <b>+ Karya</b> untuk menambah karya siswa.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filteredMembers.map((m, idx) => {
+          const works = m.works || [];
+          const lastWork = works.length > 0 ? works[works.length - 1] : null;
+          const avatarHtml = m.photo
+            ? `<img src="${m.photo}" onclick="openLightbox('${escapeHtml(m.name)}', '${m.photo}')" class="w-9 h-9 rounded-full object-cover cursor-pointer border border-slate-200 shrink-0" />`
+            : `<div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">${getInitials(m.name)}</div>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2.5">
+                  ${avatarHtml}
+                  <div>
+                    <p class="font-semibold text-slate-800">${escapeHtml(m.name)}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-slate-600 font-medium">${escapeHtml(m.className)}</td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  ${works.length} Karya
+                </span>
+              </td>
+              <td class="py-3 px-4 text-slate-600">
+                ${lastWork ? `<span class="font-medium text-slate-800">${escapeHtml(lastWork.title)}</span> <span class="text-[11px] text-slate-400">(${lastWork.date || '-'})</span>` : '<span class="text-slate-400 italic">Belum ada karya</span>'}
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button onclick="openAddMadingWorkModal('${m.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Karya
+                </button>
+                <button onclick="openStudentPortfolioTab('${m.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition" title="Lihat Portofolio">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Portofolio
+                </button>
+                <button onclick="exportSingleStudentPortfolioPDF('${m.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition" title="Unduh Portofolio PDF Siswa">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+                </button>
+                <button onclick="openMadingRosterModal('${m.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600" title="Edit Siswa"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteMadingMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600" title="Hapus Siswa"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const portfolioContainer = document.getElementById('madingPortfolioCards');
+      if (filteredMembers.length === 0) {
+        portfolioContainer.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs text-slate-400">
+            Belum ada data portofolio siswa untuk ditampilkan.
+          </div>
+        `;
+      } else {
+        portfolioContainer.innerHTML = filteredMembers.map(m => {
+          const works = m.works || [];
+          const avatarHtml = m.photo
+            ? `<img src="${m.photo}" onclick="openLightbox('${escapeHtml(m.name)}', '${m.photo}')" class="w-11 h-11 rounded-full object-cover cursor-pointer border border-slate-200 shrink-0" />`
+            : `<div class="w-11 h-11 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">${getInitials(m.name)}</div>`;
+
+          const worksGridHtml = works.length === 0
+            ? `<p class="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada karya yang diunggah untuk siswa ini.</p>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${works.map((w, wIdx) => `
+                  <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 flex flex-col">
+                    ${w.photo
+                      ? `<img src="${w.photo}" onclick="openLightbox('${escapeHtml(w.title)} - ${escapeHtml(m.name)}', '${w.photo}')" class="w-full h-32 object-cover cursor-pointer" />`
+                      : `<div class="w-full h-32 bg-slate-100 flex items-center justify-center text-slate-400 text-xs">Tanpa Foto</div>`}
+                    <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+                      <div>
+                        <p class="text-[10px] font-semibold text-indigo-600">Karya #${wIdx + 1} • ${w.date || '-'}</p>
+                        <p class="text-xs font-bold text-slate-800 line-clamp-2">${escapeHtml(w.title)}</p>
+                      </div>
+                      <div class="flex justify-end">
+                        <button onclick="deleteMadingWork('${m.id}', '${w.id}')" class="text-[11px] text-rose-600 hover:underline font-medium">Hapus Karya</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`;
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${avatarHtml}
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-900 truncate">${escapeHtml(m.name)}</h3>
+                    <p class="text-xs text-slate-500">${escapeHtml(m.className)} • <b class="text-indigo-700">${works.length} Karya Terkumpul</b></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openAddMadingWorkModal('${m.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Karya
+                  </button>
+                  <button onclick="exportSingleStudentPortfolioPDF('${m.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+                  </button>
+                </div>
+              </div>
+              ${worksGridHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function openStudentPortfolioTab() {
+      switchMadingSubTab('portfolio');
+      renderMadingView();
+    }
+
+    function openMadingRosterModal(memberId = null) {
+      const period = getActivePeriod();
+      const member = memberId ? period.madingMembers.find(m => m.id === memberId) : null;
+
+      document.getElementById('madingRosterModalTitle').textContent = member ? 'Edit Siswa Ekstrakurikuler' : 'Daftarkan Siswa Ekstrakurikuler';
+      document.getElementById('editMadingMemberId').value = member ? member.id : '';
+      document.getElementById('madingMemberName').value = member ? member.name : '';
+      document.getElementById('madingMemberClass').value = member ? member.className : '';
+      document.getElementById('madingMemberPhotoInput').value = '';
+
+      const prev = document.getElementById('madingMemberPhotoPreview');
+      if (member && member.photo) {
+        prev.src = member.photo;
+        prev.classList.remove('hidden');
+      } else {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
+
+      const picker = document.getElementById('regulerStudentPicker');
+      const options = [];
+      period.classes.forEach(cls => {
+        cls.students.forEach(st => {
+          options.push({
+            label: `${st.name} (${cls.name})`,
+            name: st.name,
+            className: cls.name,
+            photo: st.photo || ''
+          });
+        });
+      });
+
+      picker.innerHTML = `<option value="">-- Pilih siswa dari kelas reguler (${options.length} tersedia) --</option>` +
+        options.map((opt, i) => `<option value="${i}">${escapeHtml(opt.label)}</option>`).join('');
+      picker.dataset.options = JSON.stringify(options);
+
+      document.getElementById('pickFromRegulerBox').classList.toggle('hidden', !!member);
+      openModal('madingRosterModal');
+    }
+
+    function applyPickedRegulerStudent() {
+      const picker = document.getElementById('regulerStudentPicker');
+      const idx = picker.value;
+      if (idx === '') return;
+      const options = JSON.parse(picker.dataset.options || '[]');
+      const chosen = options[parseInt(idx)];
+      if (!chosen) return;
+
+      document.getElementById('madingMemberName').value = chosen.name;
+      document.getElementById('madingMemberClass').value = chosen.className;
+
+      const prev = document.getElementById('madingMemberPhotoPreview');
+      if (chosen.photo) {
+        prev.src = chosen.photo;
+        prev.classList.remove('hidden');
+      } else {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
+    }
+
+    function saveMadingMemberForm(e) {
+      e.preventDefault();
+      const period = getActivePeriod();
+      const id = document.getElementById('editMadingMemberId').value;
+      const name = document.getElementById('madingMemberName').value.trim();
+      const className = document.getElementById('madingMemberClass').value.trim();
+      const prev = document.getElementById('madingMemberPhotoPreview');
+      const photo = !prev.classList.contains('hidden') ? prev.src : '';
+
+      if (id) {
+        const existing = period.madingMembers.find(m => m.id === id);
+        if (existing) {
+          existing.name = name;
+          existing.className = className;
+          if (photo) existing.photo = photo;
+        }
+      } else {
+        period.madingMembers.push({
+          id: 'mm_' + Date.now(),
+          name,
+          className,
+          photo,
+          works: []
+        });
+      }
+
+      saveDatabase();
+      closeModal('madingRosterModal');
+      refreshAllUI();
+    }
+
+    function deleteMadingMember(memberId) {
+      if (!confirm('Hapus siswa ini dari ekstrakurikuler mading beserta seluruh portofolio karyanya?')) return;
+      const period = getActivePeriod();
+      period.madingMembers = period.madingMembers.filter(m => m.id !== memberId);
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    function openAddMadingWorkModal(preselectedMemberId = null) {
+      const period = getActivePeriod();
+      if (period.madingMembers.length === 0) {
+        alert('Daftarkan siswa ekstrakurikuler terlebih dahulu lewat tombol "Daftarkan Siswa Ekstra".');
+        openMadingRosterModal();
+        return;
+      }
+
+      const select = document.getElementById('workMemberSelect');
+      select.innerHTML = period.madingMembers.map(m =>
+        `<option value="${m.id}" ${m.id === preselectedMemberId ? 'selected' : ''}>${escapeHtml(m.name)} — ${escapeHtml(m.className)} (${(m.works || []).length} karya)</option>`
+      ).join('');
+
+      document.getElementById('workTitleInput').value = '';
+      document.getElementById('workPhotoInput').value = '';
+      const prev = document.getElementById('workPhotoPreview');
+      prev.src = '';
+      prev.classList.add('hidden');
+
+      openModal('madingWorkModal');
+    }
+
+    function saveMadingWorkForm(e) {
+      e.preventDefault();
+      const period = getActivePeriod();
+      const memberId = document.getElementById('workMemberSelect').value;
+      const title = document.getElementById('workTitleInput').value.trim();
+      const prev = document.getElementById('workPhotoPreview');
+      const photo = !prev.classList.contains('hidden') ? prev.src : '';
+
+      const member = period.madingMembers.find(m => m.id === memberId);
+      if (!member) return;
+
+      if (!Array.isArray(member.works)) member.works = [];
+      member.works.push({
+        id: 'wk_' + Date.now(),
+        title,
+        photo,
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      saveDatabase();
+      closeModal('madingWorkModal');
+      refreshAllUI();
+    }
+
+    function deleteMadingWork(memberId, workId) {
+      if (!confirm('Hapus karya ini dari portofolio siswa? Jumlah karya siswa akan otomatis berkurang.')) return;
+      const period = getActivePeriod();
+      const member = period.madingMembers.find(m => m.id === memberId);
+      if (!member) return;
+      member.works = (member.works || []).filter(w => w.id !== workId);
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    // ==================== PORTFOLIO PDF & EXCEL EXPORT ====================
+    function renderPortfolioDoc(doc, member, isFirstPage) {
+      if (!isFirstPage) doc.addPage();
+      const works = member.works || [];
+
+      doc.setFillColor(30, 27, 75);
+      doc.rect(14, 14, 182, 24, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(13);
+      doc.text('PORTOFOLIO KARYA EKSTRAKURIKULER MADING', 20, 24);
+      doc.setFontSize(9.5);
+      doc.text(`Periode: TA ${appState.activeYear} • Semester ${appState.activeSemester}`, 20, 32);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(11);
+      doc.text(`Nama Siswa : ${member.name}`, 14, 47);
+      doc.text(`Kelas Asal  : ${member.className}`, 14, 53);
+      doc.text(`Total Karya : ${works.length} Karya`, 14, 59);
+
+      if (member.photo) {
+        try {
+          const fmt = member.photo.includes('image/png') ? 'PNG' : 'JPEG';
+          doc.addImage(member.photo, fmt, 168, 41, 24, 24);
+        } catch (e) {}
+      }
+
+      if (works.length === 0) {
+        doc.setFontSize(10);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Belum ada karya yang tercatat untuk siswa ini.', 14, 74);
+        return;
+      }
+
+      let cursorY = 70;
+      works.forEach((w, idx) => {
+        if (cursorY > 225) {
+          doc.addPage();
+          cursorY = 20;
+        }
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(14, cursorY, 182, 54, 3, 3, 'S');
+
+        doc.setFontSize(10);
+        doc.setTextColor(30, 27, 75);
+        doc.text(`Karya #${idx + 1}: ${w.title || '-'}`, 20, cursorY + 9);
+
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Tanggal Dicatat: ${w.date || '-'}`, 20, cursorY + 16);
+
+        if (w.photo) {
+          try {
+            const fmt = w.photo.includes('image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(w.photo, fmt, 150, cursorY + 4, 40, 46);
+          } catch (e) {}
+        }
+
+        cursorY += 60;
+      });
+    }
+
+    function exportSingleStudentPortfolioPDF(memberId) {
+      const period = getActivePeriod();
+      const member = period.madingMembers.find(m => m.id === memberId);
+      if (!member) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      renderPortfolioDoc(doc, member, true);
+      const safeName = member.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      doc.save(`Portofolio_Mading_${safeName}_TA_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
+    }
+
+    function exportAllPortfoliosPDF() {
+      const period = getActivePeriod();
+      if (period.madingMembers.length === 0) {
+        alert('Belum ada data siswa ekstrakurikuler mading untuk dibuatkan laporan portofolio.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      period.madingMembers.forEach((member, idx) => {
+        renderPortfolioDoc(doc, member, idx === 0);
+      });
+      doc.save(`Laporan_Portofolio_Mading_Semua_Siswa_TA_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
+    }
+
+    function downloadExcelTemplate() {
+      const wsData = [
+        ['NIS', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa'],
+        ['2026001', 'Ahmad Fauzi', 12, 0, 1, 0],
+        ['2026002', 'Siti Nurhaliza', 13, 0, 0, 0],
+        ['2026003', 'Budi Santoso', 11, 1, 0, 1]
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Absensi_Siswa');
+      XLSX.writeFile(wb, 'Template_Impor_Siswa_Absensi.xlsx');
+    }
+
+    function importStudentsFromExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const cls = getActiveClass();
+      if (!cls) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          let added = 0;
+          let updated = 0;
+
+          rows.forEach((row, idx) => {
+            const name = String(row['Nama Siswa'] || row['Nama'] || row['NAMA'] || row['name'] || '').trim();
+            if (!name) return;
+
+            const nis = String(row['NIS'] || row['nis'] || '').trim();
+            const hadir = parseInt(row['Hadir'] ?? row['H'] ?? 0) || 0;
+            const sakit = parseInt(row['Sakit'] ?? row['S'] ?? 0) || 0;
+            const izin = parseInt(row['Izin'] ?? row['I'] ?? 0) || 0;
+            const alpa = parseInt(row['Alpa'] ?? row['Alpha'] ?? row['A'] ?? 0) || 0;
+
+            const existing = cls.students.find(s =>
+              (nis && s.nis === nis) || s.name.toLowerCase() === name.toLowerCase()
+            );
+
+            if (existing) {
+              existing.hadir = hadir;
+              existing.sakit = sakit;
+              existing.izin = izin;
+              existing.alpa = alpa;
+              if (nis) existing.nis = nis;
+              updated++;
+            } else {
+              cls.students.push({
+                id: 'st_' + Date.now() + '_' + idx,
+                name,
+                nis,
+                photo: '',
+                tasks: {},
+                uasAsli: '',
+                uasPerbaikan: '',
+                hadir,
+                sakit,
+                izin,
+                alpa
+              });
+              added++;
+            }
+          });
+
+          saveDatabase();
+          refreshAllUI();
+          alert(`Impor selesai! ${added} siswa baru ditambahkan, ${updated} data absensi siswa diperbarui.`);
+        } catch (err) {
+          alert('Gagal membaca file Excel. Pastikan format file sesuai template (.xlsx / .csv).');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportClassToExcel() {
+      const cls = getActiveClass();
+      if (!cls) return;
+
+      const headers = [
+        'No', 'NIS', 'Nama Siswa',
+        ...cls.taskNames,
+        'Rata Tugas', 'UAS Asli', 'UAS Perbaikan', 'Nilai Akhir',
+        'Hadir', 'Sakit', 'Izin', 'Alpa'
+      ];
+
+      const rows = cls.students.map((st, idx) => {
+        const sc = calculateStudentScores(st, cls.taskNames.length);
+        const taskVals = cls.taskNames.map((_, tIdx) => st.tasks?.[tIdx] ?? '');
+        return [
+          idx + 1,
+          st.nis || '-',
+          st.name,
+          ...taskVals,
+          parseFloat(sc.avgTask),
+          st.uasAsli !== '' ? st.uasAsli : '-',
+          st.uasPerbaikan !== '' ? st.uasPerbaikan : '-',
+          parseFloat(sc.finalScore),
+          st.hadir || 0,
+          st.sakit || 0,
+          st.izin || 0,
+          st.alpa || 0
+        ];
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, cls.name.slice(0, 30));
+      XLSX.writeFile(wb, `Rekap_${cls.name.replace(/\s+/g, '_')}_TA_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.xlsx`);
+    }
+
+    function exportClassToPDF() {
+      const cls = getActiveClass();
+      if (!cls) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape' });
+
+      doc.setFontSize(14);
+      doc.text(`Rekap Nilai & Absensi - ${cls.name}`, 14, 15);
+      doc.setFontSize(10);
+      doc.text(`Tahun Ajaran ${appState.activeYear} | Semester ${appState.activeSemester}`, 14, 21);
+
+      const head = [[
+        'No', 'Nama Siswa',
+        ...cls.taskNames.map((_, i) => `T${i + 1}`),
+        'Rata', 'UAS Asli', 'UAS Perb.', 'Akhir',
+        'H', 'S', 'I', 'A'
+      ]];
+
+      const body = cls.students.map((st, idx) => {
+        const sc = calculateStudentScores(st, cls.taskNames.length);
+        const taskVals = cls.taskNames.map((_, tIdx) => st.tasks?.[tIdx] ?? '-');
+        return [
+          idx + 1,
+          st.name,
+          ...taskVals,
+          sc.avgTask,
+          st.uasAsli !== '' ? st.uasAsli : '-',
+          st.uasPerbaikan !== '' ? st.uasPerbaikan : '-',
+          sc.finalScore,
+          st.hadir || 0,
+          st.sakit || 0,
+          st.izin || 0,
+          st.alpa || 0
+        ];
+      });
+
+      doc.autoTable({
+        startY: 26,
+        head,
+        body,
+        styles: { fontSize: 7.5, cellPadding: 2 },
+        headStyles: { fillColor: [49, 46, 129] }
+      });
+
+      doc.save(`Rekap_${cls.name.replace(/\s+/g, '_')}_TA_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
+    }
+
+    function exportMadingToExcel() {
+      const period = getActivePeriod();
+      const headers = ['No', 'Nama Siswa', 'Kelas Asal', 'Jumlah Karya', 'Daftar Judul Karya'];
+      const rows = period.madingMembers.map((m, idx) => {
+        const works = m.works || [];
+        return [
+          idx + 1,
+          m.name,
+          m.className,
+          works.length,
+          works.map(w => w.title).join('; ') || '-'
+        ];
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Ekstra_Mading');
+      XLSX.writeFile(wb, `Rekap_Mading_TA_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.xlsx`);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Backup_EduManage_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || !imported.periods || !imported.years) {
+            throw new Error('Struktur file backup tidak valid');
+          }
+          if (!confirm('Pulihkan data dari file backup ini? Data saat ini di perangkat akan digantikan dengan data dari file backup.')) {
+            event.target.value = '';
+            return;
+          }
+          appState = normalizeState(imported);
+          currentClassId = null;
+          ensureActivePeriodExists();
+          saveDatabase();
+          refreshAllUI();
+          alert('Seluruh data berhasil dipulihkan!');
+        } catch (err) {
+          alert('File backup tidak valid atau rusak.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function previewCompressedImage(event, previewImgId, maxDim = 320) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          const preview = document.getElementById(previewImgId);
+          preview.src = compressedDataUrl;
+          preview.classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openLightbox(title, src) {
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxImage').src = src;
+      openModal('imageLightboxModal');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function getInitials(name) {
+      return (name || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function refreshAllUI() {
+      renderPeriodControls();
+      renderDashboard();
+      if (currentMainView === 'reguler') renderRegulerView();
+      if (currentMainView === 'mading') renderMadingView();
+      updateStorageIndicator();
+      lucide.createIcons();
+    }
+
+    loadDatabase();
+    switchMainView('dashboard');
+    if (driveWebhookUrl) {
+      pullFromDrive(false);
+    }
+  </script>
+</body>
+</html>
