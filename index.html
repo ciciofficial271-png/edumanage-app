@@ -94,11 +94,13 @@
     <!-- Top Bar -->
     <div class="bg-white border-b border-slate-200 px-4 md:px-8 py-3 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs md:text-sm">
+        <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100"><i data-lucide="calendar" class="w-3.5 h-3.5"></i><span id="activePeriodBanner">TA 2026/2027 • Semester 1 (Ganjil)</span></span>
+          <span id="schoolIdentityBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200"><i data-lucide="landmark" class="w-3.5 h-3.5"></i><span id="schoolIdentityBadgeText">Identitas Sekolah Belum Diatur</span></span>
           <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>Lokal saja (belum hubungkan Drive)</span></span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openSchoolSettingsModal()" class="text-xs text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1"><i data-lucide="landmark" class="w-3.5 h-3.5"></i> Identitas & TTD</button>
           <button onclick="syncNow(true)" class="text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive</button>
           <button onclick="exportBackupJSON()" class="text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Backup (.json)</button>
         </div>
@@ -118,7 +120,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl md:text-2xl font-bold text-slate-900">Dashboard Ringkasan</h2>
-            <p class="text-sm text-slate-500">Ringkasan kelas reguler, jurnal mengajar harian, agenda kalender, dan ekstrakurikuler mading.</p>
+            <p class="text-sm text-slate-500">Ringkasan kelas reguler, perilaku siswa, jurnal mengajar, agenda kalender, dan mading.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openJournalModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="book-plus" class="w-4 h-4"></i> Catat Jurnal</button>
@@ -190,10 +192,11 @@
         <div id="activeClassWorkspace" class="space-y-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-                <button onclick="switchClassSubTab('grades')" id="subtab-grades" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold">Tugas Harian & UAS</button>
-                <button onclick="switchClassSubTab('attendance')" id="subtab-attendance" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold">Absensi & Foto</button>
-                <button onclick="switchClassSubTab('rapor')" id="subtab-rapor" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold">Nilai Rapor</button>
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl flex-wrap">
+                <button onclick="switchClassSubTab('grades')" id="subtab-grades" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Tugas & UAS</button>
+                <button onclick="switchClassSubTab('attendance')" id="subtab-attendance" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Absensi</button>
+                <button onclick="switchClassSubTab('rapor')" id="subtab-rapor" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Nilai Rapor</button>
+                <button onclick="switchClassSubTab('behavior')" id="subtab-behavior" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Perilaku & Wali Murid</button>
               </div>
               <input type="text" id="studentSearchInput" oninput="renderActiveClassContent()" placeholder="Cari nama / NIS..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl w-44" />
             </div>
@@ -214,7 +217,7 @@
                   <span class="text-xs font-semibold text-slate-700">Kolom Tugas: <span id="taskCountBadge" class="text-indigo-600">3 / 15</span></span>
                   <button onclick="addTaskColumn()" id="btnAddTask" class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-medium">+ Tugas</button>
                   <button onclick="removeLastTaskColumn()" id="btnRemoveTask" class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium">- Kurangi</button>
-                  <button onclick="toggleRemedialTaskTable()" id="btnToggleRemedialTable" class="text-xs bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-semibold">
+                  <button onclick="toggleRemedialTaskTable()" id="btnToggleRemedialTable" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-lg font-semibold">
                     <span id="remedialToggleLabel">+ Tabel Tugas Perbaikan</span>
                   </button>
                 </div>
@@ -229,17 +232,20 @@
             </div>
 
             <!-- Optional Remedial Task Table -->
-            <div id="optionalRemedialTaskSection" class="hidden bg-white rounded-2xl border border-amber-300 overflow-hidden">
-              <div class="p-4 border-b border-amber-200 bg-amber-50/80 flex items-center justify-between gap-2">
+            <div id="optionalRemedialTaskSection" class="hidden bg-white rounded-2xl border-2 border-amber-300 overflow-hidden shadow-2xs">
+              <div class="p-4 border-b border-amber-200 bg-amber-50 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-xs font-bold text-amber-950">Tabel Opsional: Nilai Tugas Perbaikan</h4>
-                  <p class="text-[11px] text-amber-800">Isi nilai perbaikan pada tugas yang diperbaiki; otomatis dipakai menghitung Rata Tugas & Nilai Rapor.</p>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold uppercase">Tabel Opsional</span>
+                    <h4 class="text-xs font-bold text-amber-950">Perbaikan Nilai Tugas Harian</h4>
+                  </div>
+                  <p class="text-[11px] text-amber-800 mt-0.5">Khusus siswa yang melakukan perbaikan/remedial tugas. Nilai yang diisi di sini otomatis dipakai untuk menghitung Rata Tugas & Nilai Rapor.</p>
                 </div>
-                <button onclick="toggleRemedialTaskTable()" class="text-xs text-amber-900 font-semibold px-2.5 py-1 rounded-lg hover:bg-amber-200/60">Sembunyikan</button>
+                <button onclick="toggleRemedialTaskTable()" class="text-xs text-amber-950 bg-amber-200/70 hover:bg-amber-200 font-semibold px-3 py-1.5 rounded-lg">Sembunyikan Tabel</button>
               </div>
               <div class="overflow-x-auto custom-scrollbar">
                 <table class="w-full text-left border-collapse text-xs">
-                  <thead id="remedialTaskTableHead" class="bg-amber-100/70 text-amber-950 border-b border-amber-200"></thead>
+                  <thead id="remedialTaskTableHead" class="bg-amber-100/80 text-amber-950 border-b border-amber-200"></thead>
                   <tbody id="remedialTaskTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
@@ -300,6 +306,70 @@
               </div>
             </div>
           </div>
+
+          <!-- Sub-panel: Behavior & Parent Recap -->
+          <div id="panel-behavior" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- Add Behavior Log Form -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5 h-fit">
+                <h3 class="font-bold text-slate-900 text-sm">Catat Perilaku / Pembinaan Siswa</h3>
+                <form onsubmit="saveBehaviorForm(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Siswa *</label>
+                    <select id="behaviorStudentSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis</label>
+                      <select id="behaviorTypeSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                        <option value="Apresiasi">Apresiasi / Positif</option>
+                        <option value="Pembinaan">Pembinaan / Teguran</option>
+                        <option value="Konseling">Konseling / Orang Tua</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                      <input type="date" id="behaviorDateInput" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Kejadian *</label>
+                    <textarea id="behaviorNoteInput" rows="2" required placeholder="Contoh: Membantu merapikan kelas / terlambat 15 menit..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tindak Lanjut</label>
+                    <input type="text" id="behaviorFollowUpInput" placeholder="Contoh: Komitmen tertulis / informasi ke wali murid" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+                  </div>
+                  <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Catatan Perilaku</button>
+                </form>
+              </div>
+
+              <!-- Behavior Log List -->
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-sm">Riwayat Catatan Perilaku Kelas</h3>
+                    <p class="text-[11px] text-slate-500">Rekam jejak perilaku siswa untuk pembagian rapor & konsultasi wali murid.</p>
+                  </div>
+                  <span id="behaviorLogCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0 Catatan</span>
+                </div>
+                <div id="behaviorLogsList" class="space-y-2.5 max-h-96 overflow-y-auto custom-scrollbar"></div>
+              </div>
+            </div>
+
+            <!-- Rekap Wali Murid -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Rekap Ringkasan untuk Wali Murid</h3>
+                  <p class="text-[11px] text-slate-500">Siap salin ke WhatsApp atau unduh ringkasan per siswa menjelang pembagian rapor.</p>
+                </div>
+                <button onclick="copyAllParentRecaps()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Salin Semua Rekap Kelas</button>
+              </div>
+              <div id="parentRecapList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -323,7 +393,6 @@
           </div>
         </div>
 
-        <!-- Filter Bar -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="journalClassFilter" onchange="renderJournalView()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium text-slate-700">
@@ -338,7 +407,6 @@
           </div>
         </div>
 
-        <!-- Journal Cards / List -->
         <div id="journalListContainer" class="space-y-3"></div>
       </section>
 
@@ -433,6 +501,50 @@
   </main>
 
   <!-- MODALS -->
+  <!-- School Identity & Signature Modal -->
+  <div id="schoolSettingsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">Identitas Sekolah & Tanda Tangan PDF</h3>
+        <button onclick="closeModal('schoolSettingsModal')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form onsubmit="saveSchoolSettingsForm(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Lembaga *</label>
+          <input type="text" id="schoolNameInput" required placeholder="Contoh: SMA Negeri 1 Harapan Bangsa" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran / Ekstra</label>
+            <input type="text" id="subjectNameInput" placeholder="Contoh: Bahasa Indonesia / Mading" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kota / Tempat TTD</label>
+            <input type="text" id="signCityInput" placeholder="Contoh: Padang" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru / Wali Kelas *</label>
+            <input type="text" id="teacherNameInput" required placeholder="Nama lengkap & gelar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP / NUPTK (Opsional)</label>
+            <input type="text" id="teacherNipInput" placeholder="NIP. 1985..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Tanda Tangan</label>
+          <input type="date" id="signDateInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('schoolSettingsModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Simpan Identitas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Journal Modal -->
   <div id="journalModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -464,7 +576,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan / Capaian Pembelajaran</label>
-          <textarea id="journalObjectiveInput" rows="2" placeholder="Contoh: Siswa mampu mengidentifikasi struktur dan kaidah kebahasaan..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+          <textarea id="journalObjectiveInput" rows="2" placeholder="Contoh: Siswa mampu mengidentifikasi struktur..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -484,7 +596,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kendala & Tindak Lanjut</label>
-          <textarea id="journalReflectionInput" rows="2" placeholder="Contoh: 4 siswa belum membawa buku paket; perlu remedial materi dasar..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+          <textarea id="journalReflectionInput" rows="2" placeholder="Contoh: Perlu remedial materi dasar pada pertemuan berikutnya..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -633,10 +745,28 @@
     let calendarViewMonth = new Date().getMonth();
     let selectedCalendarDate = todayIso;
 
+    function createDefaultSchoolProfile() {
+      return {
+        schoolName: '',
+        subjectName: '',
+        teacherName: '',
+        teacherNip: '',
+        signCity: '',
+        signDate: todayIso
+      };
+    }
+
     function createDefaultClasses() {
       const classes = [];
       for (let i = 1; i <= 11; i++) {
-        classes.push({ id: 'cls_' + Date.now() + '_' + i, name: 'Kelas ' + i, kkm: 75, taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'], students: [] });
+        classes.push({
+          id: 'cls_' + Date.now() + '_' + i,
+          name: 'Kelas ' + i,
+          kkm: 75,
+          taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'],
+          students: [],
+          behaviorLogs: []
+        });
       }
       return classes;
     }
@@ -647,6 +777,7 @@
 
     let appState = {
       updatedAt: '',
+      schoolProfile: createDefaultSchoolProfile(),
       years: ['2026/2027'],
       activeYear: '2026/2027',
       activeSemester: '1',
@@ -684,7 +815,8 @@
                   remedialTasks: st.remedialTasks && typeof st.remedialTasks === 'object' ? st.remedialTasks : {},
                   raporNote: st.raporNote || ''
                 }))
-              : []
+              : [],
+            behaviorLogs: Array.isArray(cls.behaviorLogs) ? cls.behaviorLogs : []
           }))
         : createDefaultClasses();
 
@@ -711,11 +843,12 @@
       const activeYear = years.includes(parsed?.activeYear) ? parsed.activeYear : years[0];
       const activeSemester = parsed?.activeSemester === '2' ? '2' : '1';
       const updatedAt = parsed?.updatedAt || '';
+      const schoolProfile = { ...createDefaultSchoolProfile(), ...(parsed?.schoolProfile || {}) };
       const periods = {};
       if (parsed?.periods && typeof parsed.periods === 'object') {
         Object.keys(parsed.periods).forEach(k => { periods[k] = migratePeriodData(parsed.periods[k]); });
       }
-      return { updatedAt, years, activeYear, activeSemester, periods };
+      return { updatedAt, schoolProfile, years, activeYear, activeSemester, periods };
     }
 
     function loadDatabase() {
@@ -832,6 +965,7 @@
       const period = appState.periods[key];
       if (!Array.isArray(period.events)) period.events = [];
       if (!Array.isArray(period.journals)) period.journals = [];
+      period.classes.forEach(c => { if (!Array.isArray(c.behaviorLogs)) c.behaviorLogs = []; });
       if (!currentClassId || !period.classes.some(c => c.id === currentClassId)) {
         currentClassId = period.classes.length > 0 ? period.classes[0].id : null;
       }
@@ -839,6 +973,95 @@
 
     function getActivePeriod() { ensureActivePeriodExists(); return appState.periods[getPeriodKey()]; }
     function getActiveClass() { const p = getActivePeriod(); return p.classes.find(c => c.id === currentClassId) || null; }
+
+    // SCHOOL IDENTITY & SIGNATURE ON PDF
+    function renderSchoolBadge() {
+      const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      const badge = document.getElementById('schoolIdentityBadge');
+      const textEl = document.getElementById('schoolIdentityBadgeText');
+      if (sp.schoolName || sp.teacherName) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
+        textEl.textContent = [sp.schoolName, sp.teacherName].filter(Boolean).join(' • ');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        textEl.textContent = 'Identitas Sekolah Belum Diatur';
+      }
+    }
+
+    function openSchoolSettingsModal() {
+      const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      document.getElementById('schoolNameInput').value = sp.schoolName || '';
+      document.getElementById('subjectNameInput').value = sp.subjectName || '';
+      document.getElementById('teacherNameInput').value = sp.teacherName || '';
+      document.getElementById('teacherNipInput').value = sp.teacherNip || '';
+      document.getElementById('signCityInput').value = sp.signCity || '';
+      document.getElementById('signDateInput').value = sp.signDate || todayIso;
+      openModal('schoolSettingsModal');
+    }
+
+    function saveSchoolSettingsForm(e) {
+      e.preventDefault();
+      appState.schoolProfile = {
+        schoolName: document.getElementById('schoolNameInput').value.trim(),
+        subjectName: document.getElementById('subjectNameInput').value.trim(),
+        teacherName: document.getElementById('teacherNameInput').value.trim(),
+        teacherNip: document.getElementById('teacherNipInput').value.trim(),
+        signCity: document.getElementById('signCityInput').value.trim(),
+        signDate: document.getElementById('signDateInput').value || todayIso
+      };
+      saveDatabase();
+      closeModal('schoolSettingsModal');
+      refreshAllUI();
+    }
+
+    function drawPdfHeaderAndSignature(doc, title, subtitle, startTableY = 48) {
+      const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      const pageWidth = doc.internal.pageSize.getWidth();
+
+      if (sp.schoolName) {
+        doc.setFontSize(11);
+        doc.setTextColor(30, 27, 75);
+        doc.text(sp.schoolName.toUpperCase(), 14, 13);
+      }
+      doc.setFontSize(13);
+      doc.setTextColor(15, 23, 42);
+      doc.text(title, 14, sp.schoolName ? 20 : 15);
+
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      const metaLine = [
+        subtitle,
+        sp.subjectName ? `Mapel/Ekstra: ${sp.subjectName}` : '',
+        `TA ${appState.activeYear} • Semester ${appState.activeSemester}`
+      ].filter(Boolean).join('  |  ');
+      doc.text(metaLine, 14, sp.schoolName ? 26 : 22);
+      doc.setDrawColor(203, 213, 225);
+      doc.line(14, startTableY - 4, pageWidth - 14, startTableY - 4);
+
+      const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 12 : startTableY + 20;
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const signY = finalY + 28 > pageHeight - 10 ? pageHeight - 36 : finalY;
+      if (signY < finalY) doc.addPage();
+
+      const actualSignY = signY < finalY ? 25 : signY;
+      const rightX = pageWidth - 78;
+      const dateStr = sp.signDate ? formatDateIndo(sp.signDate) : formatDateIndo(todayIso);
+      const placeDate = sp.signCity ? `${sp.signCity}, ${dateStr}` : dateStr;
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(placeDate, rightX, actualSignY);
+      doc.text('Guru / Wali Kelas,', rightX, actualSignY + 5);
+
+      const teacherLabel = sp.teacherName || '( ________________________ )';
+      doc.setFontSize(10);
+      doc.text(teacherLabel, rightX, actualSignY + 24);
+      if (sp.teacherNip) {
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`NIP: ${sp.teacherNip}`, rightX, actualSignY + 29);
+      }
+    }
 
     function updateStorageIndicator() {
       const dataStr = localStorage.getItem(STORAGE_KEY) || '';
@@ -856,6 +1079,7 @@
       document.getElementById('activePeriodBanner').textContent = `TA ${appState.activeYear} • ${semLabel}`;
       document.getElementById('mobilePeriodBadge').textContent = `TA ${appState.activeYear} • Sem ${appState.activeSemester}`;
       document.getElementById('driveWebhookInput').value = driveWebhookUrl;
+      renderSchoolBadge();
     }
 
     function changePeriod() {
@@ -901,6 +1125,7 @@
         name: cls.name,
         kkm: cls.kkm || 75,
         taskNames: [...cls.taskNames],
+        behaviorLogs: [],
         students: cls.students.map((st, sIdx) => ({
           id: 'st_' + Date.now() + '_' + idx + '_' + sIdx,
           name: st.name, nis: st.nis || '', photo: st.photo || '',
@@ -1218,10 +1443,8 @@
       if (journals.length === 0) { alert('Belum ada catatan jurnal untuk dicetak.'); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      doc.setFontSize(13);
-      doc.text(`JURNAL MENGAJAR GURU — TA ${appState.activeYear} Semester ${appState.activeSemester}`, 14, 15);
       doc.autoTable({
-        startY: 22,
+        startY: 34,
         head: [['No', 'Tanggal', 'Kelas', 'Pertemuan', 'Topik / Materi', 'Tujuan Pembelajaran', 'Status', 'Kendala & Tindak Lanjut']],
         body: journals.map((j, i) => [
           i + 1, j.date, j.className, j.meeting || '-', j.topic, j.objective || '-', j.status || 'Tercapai', j.reflection || '-'
@@ -1229,10 +1452,11 @@
         styles: { fontSize: 8, cellPadding: 2 },
         headStyles: { fillColor: [6, 95, 70] }
       });
+      drawPdfHeaderAndSignature(doc, 'JURNAL MENGAJAR HARIAN GURU', `Total ${journals.length} Pertemuan`, 34);
       doc.save(`Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
     }
 
-    // REGULER & RAPOR
+    // REGULER, RAPOR & BEHAVIOR/PARENT RECAP
     function toggleRemedialTaskTable() { showRemedialTaskTable = !showRemedialTaskTable; renderActiveClassContent(); }
 
     function renderRegulerView() {
@@ -1251,10 +1475,10 @@
 
     function switchClassSubTab(tab, rerender = true) {
       currentClassSubTab = tab;
-      ['grades', 'attendance', 'rapor'].forEach(t => {
+      ['grades', 'attendance', 'rapor', 'behavior'].forEach(t => {
         document.getElementById('subtab-' + t).className = t === tab
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
       });
       if (rerender) renderActiveClassContent();
@@ -1268,7 +1492,7 @@
 
       document.getElementById('taskCountBadge').textContent = `${cls.taskNames.length} / 15`;
       document.getElementById('optionalRemedialTaskSection').classList.toggle('hidden', !showRemedialTaskTable);
-      document.getElementById('remedialToggleLabel').textContent = showRemedialTaskTable ? 'Tutup Tabel Tugas Perbaikan' : '+ Tabel Tugas Perbaikan';
+      document.getElementById('remedialToggleLabel').textContent = showRemedialTaskTable ? 'Sembunyikan Tabel Perbaikan' : '+ Tabel Tugas Perbaikan';
 
       document.getElementById('gradesTableHead').innerHTML = `
         <tr>
@@ -1317,17 +1541,19 @@
           <th class="py-2.5 px-3 text-center bg-slate-200/70">Nilai Akhir</th>
         </tr>`;
 
-      document.getElementById('remedialTaskTableBody').innerHTML = students.map((st, idx) => {
-        const sc = calculateStudentScores(st, cls.taskNames.length);
-        return `
-          <tr>
-            <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
-            <td class="py-2 px-3 font-semibold sticky left-0 bg-white z-10">${escapeHtml(st.name)}</td>
-            ${cls.taskNames.map((_, tIdx) => `<td class="py-1.5 px-1.5 text-center"><input type="number" min="0" max="100" step="0.1" value="${st.remedialTasks?.[tIdx] ?? ''}" placeholder="-" onchange="updateStudentRemedialTask('${st.id}',${tIdx},this.value)" class="w-14 text-center py-1 border border-amber-300 rounded-lg font-semibold text-amber-950" /></td>`).join('')}
-            <td class="py-2 px-3 text-center font-bold text-amber-900 bg-amber-50/70">${calculateRemedialAverage(st, cls.taskNames.length)}</td>
-            <td class="py-2 px-3 text-center font-bold bg-slate-100/70">${sc.finalScore}</td>
-          </tr>`;
-      }).join('');
+      document.getElementById('remedialTaskTableBody').innerHTML = students.length === 0
+        ? `<tr><td colspan="${cls.taskNames.length + 4}" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`
+        : students.map((st, idx) => {
+            const sc = calculateStudentScores(st, cls.taskNames.length);
+            return `
+              <tr>
+                <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+                <td class="py-2 px-3 font-semibold sticky left-0 bg-white z-10">${escapeHtml(st.name)}</td>
+                ${cls.taskNames.map((_, tIdx) => `<td class="py-1.5 px-1.5 text-center"><input type="number" min="0" max="100" step="0.1" value="${st.remedialTasks?.[tIdx] ?? ''}" placeholder="-" onchange="updateStudentRemedialTask('${st.id}',${tIdx},this.value)" class="w-14 text-center py-1 border border-amber-300 rounded-lg font-semibold text-amber-950" /></td>`).join('')}
+                <td class="py-2 px-3 text-center font-bold text-amber-900 bg-amber-50/70">${calculateRemedialAverage(st, cls.taskNames.length)}</td>
+                <td class="py-2 px-3 text-center font-bold bg-slate-100/70">${sc.finalScore}</td>
+              </tr>`;
+          }).join('');
 
       document.getElementById('attendanceTableBody').innerHTML = students.map((st, idx) => {
         const h = parseInt(st.hadir) || 0, s = parseInt(st.sakit) || 0, i = parseInt(st.izin) || 0, a = parseInt(st.alpa) || 0;
@@ -1369,7 +1595,126 @@
             </td>
           </tr>`;
       }).join('');
+
+      renderBehaviorAndParentRecap(cls, students);
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBehaviorAndParentRecap(cls, filteredStudents) {
+      const sel = document.getElementById('behaviorStudentSelect');
+      const prevSel = sel.value;
+      sel.innerHTML = cls.students.length === 0
+        ? `<option value="">-- Tambah siswa terlebih dahulu --</option>`
+        : cls.students.map(s => `<option value="${s.id}" ${s.id === prevSel ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      if (!document.getElementById('behaviorDateInput').value) {
+        document.getElementById('behaviorDateInput').value = todayIso;
+      }
+
+      const logs = [...(cls.behaviorLogs || [])].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('behaviorLogCountBadge').textContent = `${logs.length} Catatan`;
+
+      const typeBadge = t => {
+        if (t === 'Apresiasi') return 'bg-emerald-100 text-emerald-800';
+        if (t === 'Konseling') return 'bg-violet-100 text-violet-800';
+        return 'bg-amber-100 text-amber-800';
+      };
+
+      document.getElementById('behaviorLogsList').innerHTML = logs.length === 0
+        ? `<p class="text-xs text-slate-400 py-8 text-center bg-slate-50 rounded-xl">Belum ada catatan perilaku untuk kelas ini.</p>`
+        : logs.map(log => {
+            const st = cls.students.find(s => s.id === log.studentId);
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
+                <div class="space-y-1 text-xs">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-slate-900">${escapeHtml(st ? st.name : 'Siswa')}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${typeBadge(log.type)}">${escapeHtml(log.type)}</span>
+                    <span class="text-[11px] text-slate-400">${formatDateIndo(log.date)}</span>
+                  </div>
+                  <p class="text-slate-700">${escapeHtml(log.note)}</p>
+                  ${log.followUp ? `<p class="text-[11px] text-indigo-700">Tindak lanjut: ${escapeHtml(log.followUp)}</p>` : ''}
+                </div>
+                <button onclick="deleteBehaviorLog('${log.id}')" class="text-[11px] text-rose-600 hover:underline shrink-0">Hapus</button>
+              </div>`;
+          }).join('');
+
+      document.getElementById('parentRecapList').innerHTML = filteredStudents.length === 0
+        ? `<p class="text-xs text-slate-400 col-span-full py-4 text-center">Belum ada data siswa untuk direkap.</p>`
+        : filteredStudents.map(st => {
+            const summaryText = buildParentRecapText(cls, st);
+            return `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-xs text-slate-900">${escapeHtml(st.name)}</h4>
+                  <button onclick='copyTextToClipboard(${JSON.stringify(summaryText)}, "Ringkasan wali murid disalin!")' class="text-[11px] bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded-lg">Salin Pesan</button>
+                </div>
+                <pre class="text-[11px] text-slate-700 whitespace-pre-wrap font-sans bg-white p-2.5 rounded-lg border border-slate-100">${escapeHtml(summaryText)}</pre>
+              </div>`;
+          }).join('');
+    }
+
+    function buildParentRecapText(cls, st) {
+      const sc = calculateStudentScores(st, cls.taskNames.length);
+      const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
+      const status = sc.finalNumeric >= kkm ? 'Tuntas' : 'Perlu Pendampingan';
+      const pred = getRaporPredicate(sc.finalNumeric);
+      const stLogs = (cls.behaviorLogs || []).filter(l => l.studentId === st.id);
+      const latestBehavior = stLogs.length > 0 ? `${stLogs[0].type}: ${stLogs[0].note}` : 'Baik / tertib';
+      const sp = appState.schoolProfile || createDefaultSchoolProfile();
+
+      return [
+        `Rekap Akademik & Perilaku (${cls.name} - TA ${appState.activeYear} Sem ${appState.activeSemester})${sp.schoolName ? ' - ' + sp.schoolName : ''}`,
+        `Ananda: ${st.name}${st.nis ? ' (NIS: ' + st.nis + ')' : ''}`,
+        `• Rata Tugas: ${sc.avgTask} | UAS: ${sc.effectiveUas} | Nilai Rapor: ${sc.finalScore} (${pred.grade} - ${status})`,
+        `• Kehadiran: Hadir ${st.hadir || 0}, Sakit ${st.sakit || 0}, Izin ${st.izin || 0}, Alpa ${st.alpa || 0}`,
+        `• Catatan Perilaku: ${latestBehavior}`,
+        `• Catatan Guru: ${st.raporNote || 'Terus tingkatkan semangat belajar.'}`
+      ].join('\n');
+    }
+
+    function saveBehaviorForm(e) {
+      e.preventDefault();
+      const cls = getActiveClass();
+      if (!cls) return;
+      if (!Array.isArray(cls.behaviorLogs)) cls.behaviorLogs = [];
+      const studentId = document.getElementById('behaviorStudentSelect').value;
+      const type = document.getElementById('behaviorTypeSelect').value;
+      const date = document.getElementById('behaviorDateInput').value;
+      const note = document.getElementById('behaviorNoteInput').value.trim();
+      const followUp = document.getElementById('behaviorFollowUpInput').value.trim();
+      if (!studentId || !note) return;
+      cls.behaviorLogs.push({ id: 'bhv_' + Date.now(), studentId, type, date, note, followUp });
+      document.getElementById('behaviorNoteInput').value = '';
+      document.getElementById('behaviorFollowUpInput').value = '';
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    function deleteBehaviorLog(logId) {
+      const cls = getActiveClass();
+      if (!cls || !confirm('Hapus catatan perilaku ini?')) return;
+      cls.behaviorLogs = (cls.behaviorLogs || []).filter(l => l.id !== logId);
+      saveDatabase();
+      renderActiveClassContent();
+    }
+
+    function copyAllParentRecaps() {
+      const cls = getActiveClass();
+      if (!cls || cls.students.length === 0) { alert('Belum ada data siswa.'); return; }
+      const fullText = cls.students.map(st => buildParentRecapText(cls, st)).join('\n\n------------------------------\n\n');
+      copyTextToClipboard(fullText, `Rekap ${cls.students.length} siswa berhasil disalin!`);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      navigator.clipboard?.writeText(text).then(() => alert(successMsg)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert(successMsg);
+      });
     }
 
     function updateClassKkm(val) { const cls = getActiveClass(); if (!cls) return; cls.kkm = Math.max(0, Math.min(100, parseFloat(val) || 75)); saveDatabase(); renderActiveClassContent(); }
@@ -1405,20 +1750,12 @@
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
       const isTuntas = sc.finalNumeric >= kkm;
 
-      doc.setFillColor(30, 27, 75);
-      doc.rect(14, 14, 182, 20, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(13);
-      doc.text('LAPORAN HASIL BELAJAR SISWA (RAPOR)', 20, 24);
-      doc.setFontSize(9.5);
-      doc.text(`Tahun Ajaran ${appState.activeYear} • Semester ${appState.activeSemester}`, 20, 30);
-
       doc.setTextColor(15, 23, 42);
-      doc.setFontSize(10.5);
-      doc.text(`Nama Siswa : ${st.name}`, 14, 43);
-      doc.text(`NIS        : ${st.nis || '-'}`, 14, 49);
-      doc.text(`Kelas      : ${cls.name}`, 120, 43);
-      doc.text(`KKTP / KKM : ${kkm}`, 120, 49);
+      doc.setFontSize(10);
+      doc.text(`Nama Siswa : ${st.name}`, 14, 34);
+      doc.text(`NIS        : ${st.nis || '-'}`, 14, 40);
+      doc.text(`Kelas      : ${cls.name}`, 120, 34);
+      doc.text(`KKTP / KKM : ${kkm}`, 120, 40);
 
       const rows = cls.taskNames.map((tName, idx) => {
         const eff = getEffectiveTaskValue(st, idx);
@@ -1429,17 +1766,18 @@
       rows.push(['', 'NILAI AKHIR RAPOR', '', '', `${sc.finalScore} (${pred.grade} - ${isTuntas ? 'Tuntas' : 'Belum Tuntas'})`]);
 
       doc.autoTable({
-        startY: 55,
+        startY: 45,
         head: [['No', 'Komponen Penilaian', 'Nilai Awal', 'Perbaikan', 'Nilai Dipakai']],
         body: rows,
-        styles: { fontSize: 9, cellPadding: 2.5 },
+        styles: { fontSize: 8.5, cellPadding: 2 },
         headStyles: { fillColor: [49, 46, 129] }
       });
 
-      const endY = doc.lastAutoTable.finalY + 10;
-      doc.setFontSize(10);
-      doc.text(`Rekap Kehadiran: Hadir ${st.hadir || 0} | Sakit ${st.sakit || 0} | Izin ${st.izin || 0} | Alpa ${st.alpa || 0}`, 14, endY);
-      doc.text(`Catatan Guru: ${st.raporNote || 'Ananda mengikuti pembelajaran dengan baik.'}`, 14, endY + 8);
+      const noteY = doc.lastAutoTable.finalY + 7;
+      doc.setFontSize(9.5);
+      doc.text(`Kehadiran: Hadir ${st.hadir || 0} | Sakit ${st.sakit || 0} | Izin ${st.izin || 0} | Alpa ${st.alpa || 0}`, 14, noteY);
+      doc.text(`Catatan Guru: ${st.raporNote || 'Ananda mengikuti pembelajaran dengan baik.'}`, 14, noteY + 6);
+      drawPdfHeaderAndSignature(doc, 'LAPORAN HASIL BELAJAR SISWA (RAPOR)', `Kelas ${cls.name}`, 45);
     }
 
     function exportSingleRaporPDF(studentId) {
@@ -1471,7 +1809,7 @@
       const mode = document.getElementById('classModalMode').value;
       const period = getActivePeriod();
       if (mode === 'add') {
-        const newCls = { id: 'cls_' + Date.now(), name, kkm: 75, taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'], students: [] };
+        const newCls = { id: 'cls_' + Date.now(), name, kkm: 75, taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'], students: [], behaviorLogs: [] };
         period.classes.push(newCls);
         currentClassId = newCls.id;
       } else { const cls = getActiveClass(); if (cls) cls.name = name; }
@@ -1808,9 +2146,8 @@
       const cls = getActiveClass(); if (!cls) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape' });
-      doc.text(`Rekap Nilai & Absensi - ${cls.name} (TA ${appState.activeYear} Sem ${appState.activeSemester})`, 14, 15);
       doc.autoTable({
-        startY: 22,
+        startY: 34,
         head: [['No', 'Nama Siswa', ...cls.taskNames.map((_, i) => `T${i + 1}`), 'Rata', 'UAS', 'Akhir', 'H', 'S', 'I', 'A']],
         body: cls.students.map((st, i) => {
           const sc = calculateStudentScores(st, cls.taskNames.length);
@@ -1818,6 +2155,7 @@
         }),
         styles: { fontSize: 8 }
       });
+      drawPdfHeaderAndSignature(doc, `REKAP NILAI & ABSENSI — ${cls.name.toUpperCase()}`, `Jumlah Siswa: ${cls.students.length}`, 34);
       doc.save(`Rekap_${cls.name.replace(/\s+/g, '_')}.pdf`);
     }
     function exportMadingToExcel() {
@@ -1833,8 +2171,10 @@
       const doc = new jsPDF();
       p.madingMembers.forEach((m, i) => {
         if (i > 0) doc.addPage();
-        doc.text(`Portofolio Mading: ${m.name} (${m.className}) - ${(m.works || []).length} Karya`, 14, 20);
-        (m.works || []).forEach((w, wi) => doc.text(`${wi + 1}. ${w.title} (${w.date || '-'})`, 14, 30 + wi * 8));
+        doc.setFontSize(10.5);
+        doc.text(`Anggota: ${m.name} (${m.className}) — Total: ${(m.works || []).length} Karya`, 14, 35);
+        (m.works || []).forEach((w, wi) => doc.text(`${wi + 1}. ${w.title} (${w.date || '-'})`, 14, 45 + wi * 7));
+        drawPdfHeaderAndSignature(doc, 'PORTOFOLIO EKSTRAKURIKULER MADING', `${m.name} • ${m.className}`, 32);
       });
       doc.save('Portofolio_Mading.pdf');
     }
