@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EduManage" />
-  <title>EduManage - Nilai, Rapor, Kalender & Mading</title>
+  <title>EduManage - Nilai, Rapor, Jurnal, Kalender & Mading</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -47,7 +47,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg"><i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i></div>
         <div>
           <h1 class="font-bold text-base text-white">EduManage</h1>
-          <p class="text-xs text-indigo-300">Nilai, Rapor, Kalender & Mading</p>
+          <p class="text-xs text-indigo-300">Nilai, Rapor, Jurnal & Mading</p>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg text-indigo-300 hover:bg-indigo-900"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -71,6 +71,7 @@
     <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
       <button onclick="switchMainView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard Ringkasan</span></button>
       <button onclick="switchMainView('reguler')" id="nav-reguler" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="users" class="w-4 h-4"></i><span>Kelas Reguler & Rapor</span><span id="sidebarClassCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchMainView('jurnal')" id="nav-jurnal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="book-open-check" class="w-4 h-4"></i><span>Jurnal Mengajar</span><span id="sidebarJournalCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span></button>
       <button onclick="switchMainView('calendar')" id="nav-calendar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Kalender & Agenda</span><span id="sidebarEventCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span></button>
       <button onclick="switchMainView('mading')" id="nav-mading" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="palette" class="w-4 h-4"></i><span>Ekstrakurikuler Mading</span><span id="sidebarMadingCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span></button>
     </nav>
@@ -117,19 +118,21 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl md:text-2xl font-bold text-slate-900">Dashboard Ringkasan</h2>
-            <p class="text-sm text-slate-500">Ringkasan kelas reguler, nilai rapor, agenda kalender, dan ekstrakurikuler mading.</p>
+            <p class="text-sm text-slate-500">Ringkasan kelas reguler, jurnal mengajar harian, agenda kalender, dan ekstrakurikuler mading.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button onclick="openJournalModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="book-plus" class="w-4 h-4"></i> Catat Jurnal</button>
             <button onclick="openAddEventModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="calendar-plus" class="w-4 h-4 text-indigo-600"></i> Tambah Agenda</button>
             <button onclick="openAddClassModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Kelas</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-xs text-slate-500">Total Kelas Reguler</span><p id="kpiTotalClasses" class="text-2xl font-bold mt-1">0 Kelas</p></div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-xs text-slate-500">Total Siswa Reguler</span><p id="kpiTotalStudents" class="text-2xl font-bold mt-1">0 Siswa</p></div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-xs text-slate-500">Rata-rata Nilai Akhir</span><p id="kpiAvgScore" class="text-2xl font-bold mt-1">0.0</p></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-xs text-slate-500">Total Karya Mading</span><p id="kpiTotalMading" class="text-2xl font-bold mt-1">0 Karya</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-xs text-slate-500">Pertemuan Jurnal</span><p id="kpiTotalJournals" class="text-2xl font-bold mt-1 text-emerald-700">0 Catatan</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 col-span-2 lg:col-span-1"><span class="text-xs text-slate-500">Total Karya Mading</span><p id="kpiTotalMading" class="text-2xl font-bold mt-1">0 Karya</p></div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -140,15 +143,25 @@
             </div>
             <div id="dashboardClassGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
-            <div>
-              <div class="flex items-center justify-between mb-3">
+
+          <div class="space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800">Jurnal Mengajar Terbaru</h3>
+                <button onclick="switchMainView('jurnal')" class="text-xs font-semibold text-emerald-600">Semua Jurnal →</button>
+              </div>
+              <div id="dashboardRecentJournals" class="space-y-2"></div>
+              <button onclick="openJournalModal()" class="w-full py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl">+ Tulis Jurnal Hari Ini</button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-800">Agenda Terdekat</h3>
                 <button onclick="switchMainView('calendar')" class="text-xs font-semibold text-indigo-600">Kalender →</button>
               </div>
-              <div id="dashboardUpcomingEvents" class="space-y-2.5"></div>
+              <div id="dashboardUpcomingEvents" class="space-y-2"></div>
+              <button onclick="openAddEventModal()" class="w-full py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">+ Catat Jadwal Baru</button>
             </div>
-            <button onclick="openAddEventModal()" class="w-full py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">+ Catat Jadwal Baru</button>
           </div>
         </div>
       </section>
@@ -290,6 +303,45 @@
         </div>
       </section>
 
+      <!-- JURNAL MENGAJAR HARIAN -->
+      <section id="view-jurnal" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Jurnal Mengajar Harian</h2>
+            <p class="text-sm text-slate-500">Catat materi pembelajaran, capaian/tujuan, kendala kelas, dan tindak lanjut tiap pertemuan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openJournalModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
+              <i data-lucide="book-plus" class="w-4 h-4"></i> Tambah Catatan Jurnal
+            </button>
+            <button onclick="exportJournalToExcel()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel
+            </button>
+            <button onclick="exportJournalToPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="journalClassFilter" onchange="renderJournalView()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium text-slate-700">
+              <option value="">Semua Kelas</option>
+            </select>
+            <input type="month" id="journalMonthFilter" onchange="renderJournalView()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700" />
+            <input type="text" id="journalSearchInput" oninput="renderJournalView()" placeholder="Cari materi / bab / kendala..." class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-52" />
+            <button onclick="resetJournalFilters()" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1">Reset</button>
+          </div>
+          <div class="text-xs text-slate-500">
+            Menampilkan <b id="journalFilteredCount" class="text-slate-900">0</b> dari <b id="journalTotalCount" class="text-emerald-700">0</b> catatan
+          </div>
+        </div>
+
+        <!-- Journal Cards / List -->
+        <div id="journalListContainer" class="space-y-3"></div>
+      </section>
+
       <!-- KALENDER & AGENDA -->
       <section id="view-calendar" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -381,6 +433,69 @@
   </main>
 
   <!-- MODALS -->
+  <!-- Journal Modal -->
+  <div id="journalModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 id="journalModalTitle" class="font-bold text-slate-900">Catat Jurnal Mengajar</h3>
+        <button onclick="closeModal('journalModal')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form onsubmit="saveJournalForm(event)" class="space-y-3">
+        <input type="hidden" id="editJournalId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="journalDateInput" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+            <select id="journalClassSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pertemuan / Jam Ke-</label>
+            <input type="text" id="journalMeetingInput" placeholder="Contoh: Pertemuan 4 / Jam 1-2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Topik / Materi Pokok *</label>
+          <input type="text" id="journalTopicInput" required placeholder="Contoh: Teks Editorial / Persamaan Kuadrat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan / Capaian Pembelajaran</label>
+          <textarea id="journalObjectiveInput" rows="2" placeholder="Contoh: Siswa mampu mengidentifikasi struktur dan kaidah kebahasaan..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Ketercapaian</label>
+            <select id="journalStatusSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="Tercapai">Tercapai Sesuai Rencana</option>
+              <option value="Sebagian">Tercapai Sebagian (Lanjut Pertemuan Berikut)</option>
+              <option value="Tertunda">Tertunda / Jam Kosong / Kegiatan Sekolah</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Hadir / Absen</label>
+            <input type="text" id="journalAttendanceSummaryInput" placeholder="Contoh: Hadir 30, Sakit 1, Izin 1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kendala & Tindak Lanjut</label>
+          <textarea id="journalReflectionInput" rows="2" placeholder="Contoh: 4 siswa belum membawa buku paket; perlu remedial materi dasar..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('journalModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Simpan Jurnal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rapor Preview Modal -->
   <div id="raporPreviewModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -527,7 +642,7 @@
     }
 
     function createEmptyPeriodData() {
-      return { classes: createDefaultClasses(), madingMembers: [], events: [] };
+      return { classes: createDefaultClasses(), madingMembers: [], events: [], journals: [] };
     }
 
     let appState = {
@@ -573,7 +688,12 @@
           }))
         : createDefaultClasses();
 
-      const migrated = { classes, madingMembers: [], events: Array.isArray(rawPeriod?.events) ? rawPeriod.events : [] };
+      const migrated = {
+        classes,
+        madingMembers: [],
+        events: Array.isArray(rawPeriod?.events) ? rawPeriod.events : [],
+        journals: Array.isArray(rawPeriod?.journals) ? rawPeriod.journals : []
+      };
       if (Array.isArray(rawPeriod?.madingMembers)) {
         migrated.madingMembers = rawPeriod.madingMembers.map(m => ({
           id: m.id || ('mm_' + Math.random().toString(36).slice(2, 8)),
@@ -635,7 +755,7 @@
         return;
       }
       if (!url.endsWith('/exec')) {
-        alert('Perhatian: URL Google Apps Script Web App harus berakhiran /exec. Pastikan Anda menyalin URL Web App dengan lengkap.');
+        alert('Perhatian: URL Google Apps Script Web App harus berakhiran /exec.');
       }
       driveWebhookUrl = url;
       localStorage.setItem(WEBHOOK_KEY, driveWebhookUrl);
@@ -690,7 +810,7 @@
       } catch (err) {
         setSyncStatus('error', 'Cek URL /exec & akses Anyone');
         if (showAlertOnFail) {
-          alert('Gagal terhubung ke Google Drive. Pastikan:\n1. URL berakhiran /exec (tidak terpotong)\n2. Pada Apps Script > Deploy > Manage deployments, "Who has access" disetel ke "Anyone".');
+          alert('Gagal terhubung ke Google Drive. Pastikan URL berakhiran /exec dan akses Web App disetel ke "Anyone".');
         }
       }
     }
@@ -711,6 +831,7 @@
       if (!appState.periods[key]) appState.periods[key] = createEmptyPeriodData();
       const period = appState.periods[key];
       if (!Array.isArray(period.events)) period.events = [];
+      if (!Array.isArray(period.journals)) period.journals = [];
       if (!currentClassId || !period.classes.some(c => c.id === currentClassId)) {
         currentClassId = period.classes.length > 0 ? period.classes[0].id : null;
       }
@@ -802,7 +923,7 @@
 
     function switchMainView(view) {
       currentMainView = view;
-      ['dashboard', 'reguler', 'calendar', 'mading'].forEach(v => {
+      ['dashboard', 'reguler', 'jurnal', 'calendar', 'mading'].forEach(v => {
         document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
         const btn = document.getElementById('nav-' + v);
         btn.className = v === view
@@ -872,12 +993,15 @@
         });
       });
       const totalMadingWorks = period.madingMembers.reduce((acc, m) => acc + (m.works?.length || 0), 0);
+      const journals = period.journals || [];
 
       document.getElementById('kpiTotalClasses').textContent = `${period.classes.length} Kelas`;
       document.getElementById('kpiTotalStudents').textContent = `${totalStudents} Siswa`;
       document.getElementById('kpiAvgScore').textContent = scoredStudents > 0 ? (totalScoreSum / scoredStudents).toFixed(1) : '0.0';
+      document.getElementById('kpiTotalJournals').textContent = `${journals.length} Catatan`;
       document.getElementById('kpiTotalMading').textContent = `${totalMadingWorks} Karya`;
       document.getElementById('sidebarClassCount').textContent = period.classes.length;
+      document.getElementById('sidebarJournalCount').textContent = journals.length;
       document.getElementById('sidebarMadingCount').textContent = totalMadingWorks;
       document.getElementById('sidebarEventCount').textContent = (period.events || []).length;
 
@@ -896,17 +1020,216 @@
               </div>`;
           }).join('');
 
-      const upcoming = [...(period.events || [])].filter(ev => ev.date >= todayIso).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+      const recentJournals = [...journals].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+      document.getElementById('dashboardRecentJournals').innerHTML = recentJournals.length === 0
+        ? `<p class="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-xl">Belum ada catatan jurnal.</p>`
+        : recentJournals.map(j => `
+            <div onclick="switchMainView('jurnal')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 cursor-pointer">
+              <div class="flex justify-between text-[10px] mb-1">
+                <span class="px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700">${escapeHtml(j.className)}</span>
+                <span class="text-slate-500">${formatDateIndo(j.date)}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(j.topic)}</p>
+            </div>`).join('');
+
+      const upcoming = [...(period.events || [])].filter(ev => ev.date >= todayIso).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
       document.getElementById('dashboardUpcomingEvents').innerHTML = upcoming.length === 0
-        ? `<p class="text-xs text-slate-400 py-5 text-center bg-slate-50 rounded-xl">Belum ada agenda mendatang.</p>`
+        ? `<p class="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-xl">Belum ada agenda mendatang.</p>`
         : upcoming.map(ev => {
             const b = getEventCategoryBadge(ev.category);
             return `
-              <div onclick="openCalendarOnDate('${ev.date}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 cursor-pointer">
+              <div onclick="selectedCalendarDate='${ev.date}';switchMainView('calendar')" class="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 cursor-pointer">
                 <div class="flex justify-between text-[10px] mb-1"><span class="px-2 py-0.5 rounded-full font-bold ${b.cls}">${b.label}</span><span class="text-slate-500">${formatDateIndo(ev.date)}</span></div>
                 <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(ev.title)}</p>
               </div>`;
           }).join('');
+    }
+
+    // JURNAL MENGAJAR HARIAN
+    function renderJournalView() {
+      const period = getActivePeriod();
+      const journals = period.journals || [];
+
+      const classFilterEl = document.getElementById('journalClassFilter');
+      const prevFilterVal = classFilterEl.value;
+      classFilterEl.innerHTML = `<option value="">Semua Kelas</option>` +
+        period.classes.map(c => `<option value="${escapeHtml(c.name)}" ${c.name === prevFilterVal ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+
+      const filterClass = classFilterEl.value;
+      const filterMonth = document.getElementById('journalMonthFilter').value;
+      const query = (document.getElementById('journalSearchInput').value || '').toLowerCase();
+
+      const filtered = [...journals]
+        .filter(j => {
+          if (filterClass && j.className !== filterClass) return false;
+          if (filterMonth && !j.date.startsWith(filterMonth)) return false;
+          if (query) {
+            const hay = `${j.topic} ${j.objective || ''} ${j.reflection || ''} ${j.className}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById('journalFilteredCount').textContent = filtered.length;
+      document.getElementById('journalTotalCount').textContent = journals.length;
+
+      const statusBadge = status => {
+        if (status === 'Sebagian') return 'bg-amber-100 text-amber-800';
+        if (status === 'Tertunda') return 'bg-rose-100 text-rose-700';
+        return 'bg-emerald-100 text-emerald-800';
+      };
+
+      document.getElementById('journalListContainer').innerHTML = filtered.length === 0
+        ? `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+            <p class="font-bold text-slate-800 text-sm">Belum Ada Catatan Jurnal Mengajar</p>
+            <p class="text-xs text-slate-500">Klik tombol <b>Tambah Catatan Jurnal</b> untuk mulai mendokumentasikan kegiatan belajar mengajar.</p>
+          </div>`
+        : filtered.map(j => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(j.className)}</span>
+                    <span class="font-semibold text-slate-600">${formatDateIndo(j.date)}</span>
+                    ${j.meeting ? `<span class="text-slate-400">• ${escapeHtml(j.meeting)}</span>` : ''}
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge(j.status)}">${escapeHtml(j.status || 'Tercapai')}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(j.topic)}</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openJournalModal('${j.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium">Edit</button>
+                  <button onclick="deleteJournal('${j.id}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1.5 rounded-lg font-medium">Hapus</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1">Tujuan / Capaian Pembelajaran</p>
+                  <p class="text-slate-800">${escapeHtml(j.objective || '-')}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1">Kehadiran & Keaktifan</p>
+                  <p class="text-slate-800">${escapeHtml(j.attendanceSummary || '-')}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-100">
+                  <p class="text-[11px] font-semibold text-amber-800 mb-1">Kendala & Tindak Lanjut</p>
+                  <p class="text-slate-800">${escapeHtml(j.reflection || '-')}</p>
+                </div>
+              </div>
+            </div>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetJournalFilters() {
+      document.getElementById('journalClassFilter').value = '';
+      document.getElementById('journalMonthFilter').value = '';
+      document.getElementById('journalSearchInput').value = '';
+      renderJournalView();
+    }
+
+    function openJournalModal(journalId = null) {
+      const period = getActivePeriod();
+      const classSelect = document.getElementById('journalClassSelect');
+      classSelect.innerHTML = period.classes.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+
+      if (journalId) {
+        const item = (period.journals || []).find(j => j.id === journalId);
+        if (!item) return;
+        document.getElementById('journalModalTitle').textContent = 'Edit Catatan Jurnal';
+        document.getElementById('editJournalId').value = item.id;
+        document.getElementById('journalDateInput').value = item.date;
+        classSelect.value = item.className;
+        document.getElementById('journalMeetingInput').value = item.meeting || '';
+        document.getElementById('journalTopicInput').value = item.topic || '';
+        document.getElementById('journalObjectiveInput').value = item.objective || '';
+        document.getElementById('journalStatusSelect').value = item.status || 'Tercapai';
+        document.getElementById('journalAttendanceSummaryInput').value = item.attendanceSummary || '';
+        document.getElementById('journalReflectionInput').value = item.reflection || '';
+      } else {
+        document.getElementById('journalModalTitle').textContent = 'Catat Jurnal Mengajar';
+        document.getElementById('editJournalId').value = '';
+        document.getElementById('journalDateInput').value = todayIso;
+        const activeCls = getActiveClass();
+        if (activeCls) classSelect.value = activeCls.name;
+        document.getElementById('journalMeetingInput').value = '';
+        document.getElementById('journalTopicInput').value = '';
+        document.getElementById('journalObjectiveInput').value = '';
+        document.getElementById('journalStatusSelect').value = 'Tercapai';
+        document.getElementById('journalAttendanceSummaryInput').value = '';
+        document.getElementById('journalReflectionInput').value = '';
+      }
+      openModal('journalModal');
+    }
+
+    function saveJournalForm(e) {
+      e.preventDefault();
+      const period = getActivePeriod();
+      if (!Array.isArray(period.journals)) period.journals = [];
+
+      const id = document.getElementById('editJournalId').value;
+      const entry = {
+        id: id || ('jrn_' + Date.now()),
+        date: document.getElementById('journalDateInput').value,
+        className: document.getElementById('journalClassSelect').value,
+        meeting: document.getElementById('journalMeetingInput').value.trim(),
+        topic: document.getElementById('journalTopicInput').value.trim(),
+        objective: document.getElementById('journalObjectiveInput').value.trim(),
+        status: document.getElementById('journalStatusSelect').value,
+        attendanceSummary: document.getElementById('journalAttendanceSummaryInput').value.trim(),
+        reflection: document.getElementById('journalReflectionInput').value.trim()
+      };
+
+      if (id) {
+        const idx = period.journals.findIndex(j => j.id === id);
+        if (idx !== -1) period.journals[idx] = entry;
+      } else {
+        period.journals.push(entry);
+      }
+      saveDatabase();
+      closeModal('journalModal');
+      refreshAllUI();
+    }
+
+    function deleteJournal(id) {
+      if (!confirm('Hapus catatan jurnal mengajar ini?')) return;
+      const period = getActivePeriod();
+      period.journals = (period.journals || []).filter(j => j.id !== id);
+      saveDatabase();
+      refreshAllUI();
+    }
+
+    function exportJournalToExcel() {
+      const period = getActivePeriod();
+      const rows = [...(period.journals || [])].sort((a, b) => a.date.localeCompare(b.date)).map((j, i) => [
+        i + 1, j.date, j.className, j.meeting || '-', j.topic, j.objective || '-', j.status || 'Tercapai', j.attendanceSummary || '-', j.reflection || '-'
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ['No', 'Tanggal', 'Kelas', 'Pertemuan', 'Topik / Materi', 'Tujuan Pembelajaran', 'Status', 'Ringkasan Absensi', 'Kendala & Tindak Lanjut'],
+        ...rows
+      ]), 'Jurnal_Mengajar');
+      XLSX.writeFile(wb, `Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.xlsx`);
+    }
+
+    function exportJournalToPDF() {
+      const period = getActivePeriod();
+      const journals = [...(period.journals || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (journals.length === 0) { alert('Belum ada catatan jurnal untuk dicetak.'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      doc.setFontSize(13);
+      doc.text(`JURNAL MENGAJAR GURU — TA ${appState.activeYear} Semester ${appState.activeSemester}`, 14, 15);
+      doc.autoTable({
+        startY: 22,
+        head: [['No', 'Tanggal', 'Kelas', 'Pertemuan', 'Topik / Materi', 'Tujuan Pembelajaran', 'Status', 'Kendala & Tindak Lanjut']],
+        body: journals.map((j, i) => [
+          i + 1, j.date, j.className, j.meeting || '-', j.topic, j.objective || '-', j.status || 'Tercapai', j.reflection || '-'
+        ]),
+        styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [6, 95, 70] }
+      });
+      doc.save(`Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
     }
 
     // REGULER & RAPOR
@@ -1214,10 +1537,10 @@
 
     function getEventCategoryBadge(cat) {
       const map = {
-        ujian: { label: 'Ulangan / UAS', cls: 'bg-rose-100 text-rose-700', dot: 'bg-rose-500' },
-        tugas: { label: 'Tenggat Tugas', cls: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' },
-        mading: { label: 'Ekstra Mading', cls: 'bg-violet-100 text-violet-700', dot: 'bg-violet-500' },
-        umum: { label: 'Agenda Umum', cls: 'bg-sky-100 text-sky-700', dot: 'bg-sky-500' }
+        ujian: { label: 'Ulangan / UAS', cls: 'bg-rose-100 text-rose-700' },
+        tugas: { label: 'Tenggat Tugas', cls: 'bg-amber-100 text-amber-800' },
+        mading: { label: 'Ekstra Mading', cls: 'bg-violet-100 text-violet-700' },
+        umum: { label: 'Agenda Umum', cls: 'bg-sky-100 text-sky-700' }
       };
       return map[cat] || map.umum;
     }
@@ -1254,9 +1577,7 @@
       const monthPrefix = `${calendarViewYear}-${String(calendarViewMonth + 1).padStart(2, '0')}`;
 
       let cellsHtml = '';
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/60"></div>`;
-      }
+      for (let i = 0; i < firstDay; i++) cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/60"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
         const dayEvents = events.filter(ev => ev.date === dateStr);
@@ -1572,6 +1893,7 @@
       renderPeriodControls();
       renderDashboard();
       if (currentMainView === 'reguler') renderRegulerView();
+      if (currentMainView === 'jurnal') renderJournalView();
       if (currentMainView === 'calendar') renderCalendarView();
       if (currentMainView === 'mading') renderMadingView();
       updateStorageIndicator();
