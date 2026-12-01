@@ -96,11 +96,11 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100"><i data-lucide="calendar" class="w-3.5 h-3.5"></i><span id="activePeriodBanner">TA 2026/2027 • Semester 1 (Ganjil)</span></span>
-          <span id="schoolIdentityBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200"><i data-lucide="landmark" class="w-3.5 h-3.5"></i><span id="schoolIdentityBadgeText">Identitas Sekolah Belum Diatur</span></span>
+          <span id="schoolIdentityBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200"><i data-lucide="landmark" class="w-3.5 h-3.5"></i><span id="schoolIdentityBadgeText">Kop Surat & Identitas Belum Diatur</span></span>
           <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>Lokal saja (belum hubungkan Drive)</span></span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openSchoolSettingsModal()" class="text-xs text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1"><i data-lucide="landmark" class="w-3.5 h-3.5"></i> Identitas & TTD</button>
+          <button onclick="openSchoolSettingsModal()" class="text-xs text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1"><i data-lucide="landmark" class="w-3.5 h-3.5"></i> Kop Surat & TTD</button>
           <button onclick="syncNow(true)" class="text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive</button>
           <button onclick="exportBackupJSON()" class="text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Backup (.json)</button>
         </div>
@@ -211,6 +211,7 @@
 
           <!-- Sub-panel: Grades -->
           <div id="panel-grades" class="space-y-4">
+            <!-- Tabel Nilai Utama -->
             <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
@@ -218,7 +219,7 @@
                   <button onclick="addTaskColumn()" id="btnAddTask" class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-medium">+ Tugas</button>
                   <button onclick="removeLastTaskColumn()" id="btnRemoveTask" class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium">- Kurangi</button>
                   <button onclick="toggleRemedialTaskTable()" id="btnToggleRemedialTable" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-lg font-semibold">
-                    <span id="remedialToggleLabel">+ Tabel Tugas Perbaikan</span>
+                    <span id="remedialToggleLabel">Sembunyikan Tabel Perbaikan</span>
                   </button>
                 </div>
                 <p class="text-[11px] text-slate-500">Klik judul tugas untuk mengganti nama. Nilai perbaikan otomatis menggantikan nilai awal bila diisi.</p>
@@ -231,15 +232,15 @@
               </div>
             </div>
 
-            <!-- Optional Remedial Task Table -->
-            <div id="optionalRemedialTaskSection" class="hidden bg-white rounded-2xl border-2 border-amber-300 overflow-hidden shadow-2xs">
+            <!-- Tabel Nilai Perbaikan (Setiap Kolom Tugas + UAS) -->
+            <div id="optionalRemedialTaskSection" class="bg-white rounded-2xl border-2 border-amber-300 overflow-hidden shadow-2xs">
               <div class="p-4 border-b border-amber-200 bg-amber-50 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold uppercase">Tabel Opsional</span>
-                    <h4 class="text-xs font-bold text-amber-950">Perbaikan Nilai Tugas Harian</h4>
+                    <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold uppercase">Tabel Nilai Perbaikan</span>
+                    <h4 class="text-xs font-bold text-amber-950">Perbaikan Setiap Kolom Tugas & Nilai UAS</h4>
                   </div>
-                  <p class="text-[11px] text-amber-800 mt-0.5">Khusus siswa yang melakukan perbaikan/remedial tugas. Nilai yang diisi di sini otomatis dipakai untuk menghitung Rata Tugas & Nilai Rapor.</p>
+                  <p class="text-[11px] text-amber-800 mt-0.5">Isi nilai perbaikan pada kolom tugas maupun UAS yang diremedial. Nilai yang diisi otomatis menggantikan nilai awal pada perhitungan rata-rata dan nilai akhir.</p>
                 </div>
                 <button onclick="toggleRemedialTaskTable()" class="text-xs text-amber-950 bg-amber-200/70 hover:bg-amber-200 font-semibold px-3 py-1.5 rounded-lg">Sembunyikan Tabel</button>
               </div>
@@ -501,17 +502,25 @@
   </main>
 
   <!-- MODALS -->
-  <!-- School Identity & Signature Modal -->
+  <!-- Kop Surat, School Identity & Signature Modal -->
   <div id="schoolSettingsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="font-bold text-slate-900">Identitas Sekolah & Tanda Tangan PDF</h3>
+        <h3 class="font-bold text-slate-900">Kop Surat, Identitas & Tanda Tangan Ekspor</h3>
         <button onclick="closeModal('schoolSettingsModal')" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
       <form onsubmit="saveSchoolSettingsForm(event)" class="space-y-3">
         <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Baris Kop Atas / Yayasan / Dinas (Opsional)</label>
+          <input type="text" id="kopHeaderLineInput" placeholder="Contoh: YAYASAN PENDIDIKAN NUSANTARA / DINAS PENDIDIKAN" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Lembaga *</label>
           <input type="text" id="schoolNameInput" required placeholder="Contoh: SMA Negeri 1 Harapan Bangsa" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat & Kontak Kop Surat</label>
+          <input type="text" id="kopAddressInput" placeholder="Contoh: Jl. Sudirman No. 45, Kota Padang • Telp. (0751) 123456 • email@sekolah.sch.id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
@@ -539,7 +548,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('schoolSettingsModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Batal</button>
-          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Simpan Identitas</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Simpan Kop & Identitas</button>
         </div>
       </form>
     </div>
@@ -738,7 +747,7 @@
     let driveWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
     let syncDebounceTimer = null;
     let isSyncing = false;
-    let showRemedialTaskTable = false;
+    let showRemedialTaskTable = true;
 
     const todayIso = new Date().toISOString().slice(0, 10);
     let calendarViewYear = new Date().getFullYear();
@@ -747,7 +756,9 @@
 
     function createDefaultSchoolProfile() {
       return {
+        kopHeaderLine: '',
         schoolName: '',
+        kopAddress: '',
         subjectName: '',
         teacherName: '',
         teacherNip: '',
@@ -974,7 +985,7 @@
     function getActivePeriod() { ensureActivePeriodExists(); return appState.periods[getPeriodKey()]; }
     function getActiveClass() { const p = getActivePeriod(); return p.classes.find(c => c.id === currentClassId) || null; }
 
-    // SCHOOL IDENTITY & SIGNATURE ON PDF
+    // KOP SURAT, SCHOOL IDENTITY & SIGNATURE ON EXPORTS
     function renderSchoolBadge() {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
       const badge = document.getElementById('schoolIdentityBadge');
@@ -984,17 +995,19 @@
         textEl.textContent = [sp.schoolName, sp.teacherName].filter(Boolean).join(' • ');
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
-        textEl.textContent = 'Identitas Sekolah Belum Diatur';
+        textEl.textContent = 'Kop Surat & Identitas Belum Diatur';
       }
     }
 
     function openSchoolSettingsModal() {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      document.getElementById('kopHeaderLineInput').value = sp.kopHeaderLine || '';
       document.getElementById('schoolNameInput').value = sp.schoolName || '';
+      document.getElementById('kopAddressInput').value = sp.kopAddress || '';
       document.getElementById('subjectNameInput').value = sp.subjectName || '';
+      document.getElementById('signCityInput').value = sp.signCity || '';
       document.getElementById('teacherNameInput').value = sp.teacherName || '';
       document.getElementById('teacherNipInput').value = sp.teacherNip || '';
-      document.getElementById('signCityInput').value = sp.signCity || '';
       document.getElementById('signDateInput').value = sp.signDate || todayIso;
       openModal('schoolSettingsModal');
     }
@@ -1002,11 +1015,13 @@
     function saveSchoolSettingsForm(e) {
       e.preventDefault();
       appState.schoolProfile = {
+        kopHeaderLine: document.getElementById('kopHeaderLineInput').value.trim(),
         schoolName: document.getElementById('schoolNameInput').value.trim(),
+        kopAddress: document.getElementById('kopAddressInput').value.trim(),
         subjectName: document.getElementById('subjectNameInput').value.trim(),
+        signCity: document.getElementById('signCityInput').value.trim(),
         teacherName: document.getElementById('teacherNameInput').value.trim(),
         teacherNip: document.getElementById('teacherNipInput').value.trim(),
-        signCity: document.getElementById('signCityInput').value.trim(),
         signDate: document.getElementById('signDateInput').value || todayIso
       };
       saveDatabase();
@@ -1014,29 +1029,77 @@
       refreshAllUI();
     }
 
-    function drawPdfHeaderAndSignature(doc, title, subtitle, startTableY = 48) {
+    function getExcelKopRows(docTitle, subtitle) {
+      const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      const rows = [];
+      if (sp.kopHeaderLine) rows.push([sp.kopHeaderLine.toUpperCase()]);
+      if (sp.schoolName) rows.push([sp.schoolName.toUpperCase()]);
+      if (sp.kopAddress) rows.push([sp.kopAddress]);
+      rows.push([docTitle]);
+      rows.push([
+        [subtitle, sp.subjectName ? `Mapel/Ekstra: ${sp.subjectName}` : '', `TA ${appState.activeYear} • Semester ${appState.activeSemester}`]
+          .filter(Boolean).join(' | ')
+      ]);
+      if (sp.teacherName || sp.teacherNip) {
+        rows.push([`Guru/Wali Kelas: ${sp.teacherName || '-'}${sp.teacherNip ? ` (${sp.teacherNip})` : ''}`]);
+      }
+      rows.push([]);
+      return rows;
+    }
+
+    function appendSheetWithKop(wb, sheetName, docTitle, subtitle, headers, dataRows) {
+      const kopRows = getExcelKopRows(docTitle, subtitle);
+      const ws = XLSX.utils.aoa_to_sheet([...kopRows, headers, ...dataRows]);
+      XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 30));
+    }
+
+    function drawPdfKopAndSignature(doc, title, subtitle, startTableY = 48) {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
       const pageWidth = doc.internal.pageSize.getWidth();
+      const centerX = pageWidth / 2;
 
-      if (sp.schoolName) {
-        doc.setFontSize(11);
-        doc.setTextColor(30, 27, 75);
-        doc.text(sp.schoolName.toUpperCase(), 14, 13);
+      let cursorY = 11;
+      if (sp.kopHeaderLine) {
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(sp.kopHeaderLine.toUpperCase(), centerX, cursorY, { align: 'center' });
+        cursorY += 5;
       }
-      doc.setFontSize(13);
-      doc.setTextColor(15, 23, 42);
-      doc.text(title, 14, sp.schoolName ? 20 : 15);
+      if (sp.schoolName) {
+        doc.setFontSize(12.5);
+        doc.setTextColor(30, 27, 75);
+        doc.text(sp.schoolName.toUpperCase(), centerX, cursorY, { align: 'center' });
+        cursorY += 5;
+      }
+      if (sp.kopAddress) {
+        doc.setFontSize(8);
+        doc.setTextColor(71, 85, 105);
+        doc.text(sp.kopAddress, centerX, cursorY, { align: 'center' });
+        cursorY += 4.5;
+      }
 
-      doc.setFontSize(9);
+      const kopLineY = Math.max(cursorY + 1, 18);
+      doc.setDrawColor(30, 27, 75);
+      doc.setLineWidth(0.7);
+      doc.line(14, kopLineY, pageWidth - 14, kopLineY);
+      doc.setLineWidth(0.25);
+      doc.line(14, kopLineY + 1.2, pageWidth - 14, kopLineY + 1.2);
+
+      const titleY = kopLineY + 7.5;
+      doc.setFontSize(11.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(title, 14, titleY);
+
+      doc.setFontSize(8.5);
       doc.setTextColor(71, 85, 105);
       const metaLine = [
         subtitle,
         sp.subjectName ? `Mapel/Ekstra: ${sp.subjectName}` : '',
         `TA ${appState.activeYear} • Semester ${appState.activeSemester}`
       ].filter(Boolean).join('  |  ');
-      doc.text(metaLine, 14, sp.schoolName ? 26 : 22);
+      doc.text(metaLine, 14, titleY + 5);
       doc.setDrawColor(203, 213, 225);
-      doc.line(14, startTableY - 4, pageWidth - 14, startTableY - 4);
+      doc.line(14, startTableY - 3, pageWidth - 14, startTableY - 3);
 
       const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 12 : startTableY + 20;
       const pageHeight = doc.internal.pageSize.getHeight();
@@ -1430,10 +1493,14 @@
         i + 1, j.date, j.className, j.meeting || '-', j.topic, j.objective || '-', j.status || 'Tercapai', j.attendanceSummary || '-', j.reflection || '-'
       ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      appendSheetWithKop(
+        wb,
+        'Jurnal_Mengajar',
+        'JURNAL MENGAJAR HARIAN GURU',
+        `Total ${rows.length} Pertemuan`,
         ['No', 'Tanggal', 'Kelas', 'Pertemuan', 'Topik / Materi', 'Tujuan Pembelajaran', 'Status', 'Ringkasan Absensi', 'Kendala & Tindak Lanjut'],
-        ...rows
-      ]), 'Jurnal_Mengajar');
+        rows
+      );
       XLSX.writeFile(wb, `Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.xlsx`);
     }
 
@@ -1443,8 +1510,9 @@
       if (journals.length === 0) { alert('Belum ada catatan jurnal untuk dicetak.'); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const startY = 44;
       doc.autoTable({
-        startY: 34,
+        startY,
         head: [['No', 'Tanggal', 'Kelas', 'Pertemuan', 'Topik / Materi', 'Tujuan Pembelajaran', 'Status', 'Kendala & Tindak Lanjut']],
         body: journals.map((j, i) => [
           i + 1, j.date, j.className, j.meeting || '-', j.topic, j.objective || '-', j.status || 'Tercapai', j.reflection || '-'
@@ -1452,7 +1520,7 @@
         styles: { fontSize: 8, cellPadding: 2 },
         headStyles: { fillColor: [6, 95, 70] }
       });
-      drawPdfHeaderAndSignature(doc, 'JURNAL MENGAJAR HARIAN GURU', `Total ${journals.length} Pertemuan`, 34);
+      drawPdfKopAndSignature(doc, 'JURNAL MENGAJAR HARIAN GURU', `Total ${journals.length} Pertemuan`, startY);
       doc.save(`Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
     }
 
@@ -1492,7 +1560,7 @@
 
       document.getElementById('taskCountBadge').textContent = `${cls.taskNames.length} / 15`;
       document.getElementById('optionalRemedialTaskSection').classList.toggle('hidden', !showRemedialTaskTable);
-      document.getElementById('remedialToggleLabel').textContent = showRemedialTaskTable ? 'Sembunyikan Tabel Perbaikan' : '+ Tabel Tugas Perbaikan';
+      document.getElementById('remedialToggleLabel').textContent = showRemedialTaskTable ? 'Sembunyikan Tabel Perbaikan' : '+ Tabel Nilai Perbaikan';
 
       document.getElementById('gradesTableHead').innerHTML = `
         <tr>
@@ -1536,13 +1604,14 @@
         <tr>
           <th class="py-2.5 px-3 w-10">No</th>
           <th class="py-2.5 px-3 min-w-[160px] sticky left-0 bg-amber-100 z-10">Nama Siswa</th>
-          ${cls.taskNames.map(t => `<th class="py-2.5 px-2 text-center min-w-[80px]">Perb. ${escapeHtml(t)}</th>`).join('')}
-          <th class="py-2.5 px-3 text-center bg-amber-200/70">Rata Perb.</th>
+          ${cls.taskNames.map(t => `<th class="py-2.5 px-2 text-center min-w-[82px]">Perb. ${escapeHtml(t)}</th>`).join('')}
+          <th class="py-2.5 px-2 text-center bg-amber-200/70">Rata Perb.</th>
+          <th class="py-2.5 px-2 text-center bg-emerald-100/80 text-emerald-950">Perb. UAS</th>
           <th class="py-2.5 px-3 text-center bg-slate-200/70">Nilai Akhir</th>
         </tr>`;
 
       document.getElementById('remedialTaskTableBody').innerHTML = students.length === 0
-        ? `<tr><td colspan="${cls.taskNames.length + 4}" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`
+        ? `<tr><td colspan="${cls.taskNames.length + 5}" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`
         : students.map((st, idx) => {
             const sc = calculateStudentScores(st, cls.taskNames.length);
             return `
@@ -1550,7 +1619,8 @@
                 <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
                 <td class="py-2 px-3 font-semibold sticky left-0 bg-white z-10">${escapeHtml(st.name)}</td>
                 ${cls.taskNames.map((_, tIdx) => `<td class="py-1.5 px-1.5 text-center"><input type="number" min="0" max="100" step="0.1" value="${st.remedialTasks?.[tIdx] ?? ''}" placeholder="-" onchange="updateStudentRemedialTask('${st.id}',${tIdx},this.value)" class="w-14 text-center py-1 border border-amber-300 rounded-lg font-semibold text-amber-950" /></td>`).join('')}
-                <td class="py-2 px-3 text-center font-bold text-amber-900 bg-amber-50/70">${calculateRemedialAverage(st, cls.taskNames.length)}</td>
+                <td class="py-2 px-2 text-center font-bold text-amber-900 bg-amber-50/70">${calculateRemedialAverage(st, cls.taskNames.length)}</td>
+                <td class="py-1.5 px-1.5 text-center bg-emerald-50/60"><input type="number" min="0" max="100" step="0.1" value="${st.uasPerbaikan ?? ''}" placeholder="-" onchange="updateStudentField('${st.id}','uasPerbaikan',this.value)" class="w-16 text-center py-1 border border-emerald-300 rounded-lg bg-white font-semibold text-emerald-950" /></td>
                 <td class="py-2 px-3 text-center font-bold bg-slate-100/70">${sc.finalScore}</td>
               </tr>`;
           }).join('');
@@ -1752,10 +1822,10 @@
 
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10);
-      doc.text(`Nama Siswa : ${st.name}`, 14, 34);
-      doc.text(`NIS        : ${st.nis || '-'}`, 14, 40);
-      doc.text(`Kelas      : ${cls.name}`, 120, 34);
-      doc.text(`KKTP / KKM : ${kkm}`, 120, 40);
+      doc.text(`Nama Siswa : ${st.name}`, 14, 44);
+      doc.text(`NIS        : ${st.nis || '-'}`, 14, 50);
+      doc.text(`Kelas      : ${cls.name}`, 120, 44);
+      doc.text(`KKTP / KKM : ${kkm}`, 120, 50);
 
       const rows = cls.taskNames.map((tName, idx) => {
         const eff = getEffectiveTaskValue(st, idx);
@@ -1766,7 +1836,7 @@
       rows.push(['', 'NILAI AKHIR RAPOR', '', '', `${sc.finalScore} (${pred.grade} - ${isTuntas ? 'Tuntas' : 'Belum Tuntas'})`]);
 
       doc.autoTable({
-        startY: 45,
+        startY: 55,
         head: [['No', 'Komponen Penilaian', 'Nilai Awal', 'Perbaikan', 'Nilai Dipakai']],
         body: rows,
         styles: { fontSize: 8.5, cellPadding: 2 },
@@ -1777,7 +1847,7 @@
       doc.setFontSize(9.5);
       doc.text(`Kehadiran: Hadir ${st.hadir || 0} | Sakit ${st.sakit || 0} | Izin ${st.izin || 0} | Alpa ${st.alpa || 0}`, 14, noteY);
       doc.text(`Catatan Guru: ${st.raporNote || 'Ananda mengikuti pembelajaran dengan baik.'}`, 14, noteY + 6);
-      drawPdfHeaderAndSignature(doc, 'LAPORAN HASIL BELAJAR SISWA (RAPOR)', `Kelas ${cls.name}`, 45);
+      drawPdfKopAndSignature(doc, 'LAPORAN HASIL BELAJAR SISWA (RAPOR)', `Kelas ${cls.name}`, 55);
     }
 
     function exportSingleRaporPDF(studentId) {
@@ -2111,7 +2181,14 @@
     // EXPORTS & BACKUP
     function downloadExcelTemplate() {
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['NIS', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa'], ['2026001', 'Ahmad Fauzi', 12, 0, 1, 0]]), 'Template');
+      appendSheetWithKop(
+        wb,
+        'Template',
+        'TEMPLATE IMPOR SISWA & ABSENSI',
+        'Format Pengisian Data',
+        ['NIS', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa'],
+        [['2026001', 'Ahmad Fauzi', 12, 0, 1, 0]]
+      );
       XLSX.writeFile(wb, 'Template_Siswa_Absensi.xlsx');
     }
     function importStudentsFromExcel(event) {
@@ -2139,15 +2216,23 @@
         return [idx + 1, st.nis || '-', st.name, ...cls.taskNames.map((_, i) => getEffectiveTaskValue(st, i) || ''), parseFloat(sc.avgTask), st.uasAsli || '-', st.uasPerbaikan || '-', parseFloat(sc.finalScore), st.hadir || 0, st.sakit || 0, st.izin || 0, st.alpa || 0];
       });
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), cls.name.slice(0, 30));
+      appendSheetWithKop(
+        wb,
+        cls.name,
+        `REKAP NILAI & ABSENSI — ${cls.name.toUpperCase()}`,
+        `Jumlah Siswa: ${cls.students.length}`,
+        headers,
+        rows
+      );
       XLSX.writeFile(wb, `Rekap_${cls.name.replace(/\s+/g, '_')}.xlsx`);
     }
     function exportClassToPDF() {
       const cls = getActiveClass(); if (!cls) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape' });
+      const startY = 44;
       doc.autoTable({
-        startY: 34,
+        startY,
         head: [['No', 'Nama Siswa', ...cls.taskNames.map((_, i) => `T${i + 1}`), 'Rata', 'UAS', 'Akhir', 'H', 'S', 'I', 'A']],
         body: cls.students.map((st, i) => {
           const sc = calculateStudentScores(st, cls.taskNames.length);
@@ -2155,13 +2240,20 @@
         }),
         styles: { fontSize: 8 }
       });
-      drawPdfHeaderAndSignature(doc, `REKAP NILAI & ABSENSI — ${cls.name.toUpperCase()}`, `Jumlah Siswa: ${cls.students.length}`, 34);
+      drawPdfKopAndSignature(doc, `REKAP NILAI & ABSENSI — ${cls.name.toUpperCase()}`, `Jumlah Siswa: ${cls.students.length}`, startY);
       doc.save(`Rekap_${cls.name.replace(/\s+/g, '_')}.pdf`);
     }
     function exportMadingToExcel() {
       const p = getActivePeriod();
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No', 'Nama', 'Kelas', 'Jumlah Karya'], ...p.madingMembers.map((m, i) => [i + 1, m.name, m.className, (m.works || []).length])]), 'Mading');
+      appendSheetWithKop(
+        wb,
+        'Mading',
+        'REKAP EKSTRAKURIKULER MADING',
+        `Total Anggota: ${p.madingMembers.length}`,
+        ['No', 'Nama', 'Kelas', 'Jumlah Karya'],
+        p.madingMembers.map((m, i) => [i + 1, m.name, m.className, (m.works || []).length])
+      );
       XLSX.writeFile(wb, 'Rekap_Mading.xlsx');
     }
     function exportAllPortfoliosPDF() {
@@ -2172,9 +2264,10 @@
       p.madingMembers.forEach((m, i) => {
         if (i > 0) doc.addPage();
         doc.setFontSize(10.5);
-        doc.text(`Anggota: ${m.name} (${m.className}) — Total: ${(m.works || []).length} Karya`, 14, 35);
-        (m.works || []).forEach((w, wi) => doc.text(`${wi + 1}. ${w.title} (${w.date || '-'})`, 14, 45 + wi * 7));
-        drawPdfHeaderAndSignature(doc, 'PORTOFOLIO EKSTRAKURIKULER MADING', `${m.name} • ${m.className}`, 32);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`Anggota: ${m.name} (${m.className}) — Total: ${(m.works || []).length} Karya`, 14, 45);
+        (m.works || []).forEach((w, wi) => doc.text(`${wi + 1}. ${w.title} (${w.date || '-'})`, 14, 54 + wi * 7));
+        drawPdfKopAndSignature(doc, 'PORTOFOLIO EKSTRAKURIKULER MADING', `${m.name} • ${m.className}`, 42);
       });
       doc.save('Portofolio_Mading.pdf');
     }
